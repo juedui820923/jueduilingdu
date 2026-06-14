@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>奖金分配表（完全脱敏零数据版）</title>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--b:#9e9e9e;--bl:#c8c8c8;--h1:#1f497d;--h2:#17375e;--h3:#376092;--sub:#dce6f1;--yl:#ffff99;--yl2:#ffffd9;--gn:#e2efda;--blu:#dce6f1;--blu2:#b8cce4;--org:#fce4d6;--tot:#ffc000;--totbg:#fff2cc;--cmp:#c6efce;--cmpt:#276221;--red:#ffc7ce;--err:#c00;--warnbg:#fff3cd;--warnbd:#ffc107;--cyan:#e0f7fa;--cyanD:#00695c;}
+body{font-family:'Microsoft YaHei','PingFang SC',Arial,sans-serif;background:#d0d0d0;color:#1a1a1a;font-size:12px;min-height:100vh;}
+.toolbar{background:var(--h1);padding:8px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.35);}
+.toolbar-title{color:#fff;font-size:14px;font-weight:700;flex:1;min-width:180px;white-space:nowrap;}
+.toolbar-month{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:3px 8px;color:#fff;font-size:12px;}
+.toolbar-month input{background:transparent;border:none;outline:none;color:#fff;font-size:12px;width:90px;font-family:inherit;}
+.bg{display:flex;gap:5px;flex-wrap:wrap;}
+.xb{padding:4px 10px;border:1px solid rgba(255,255,255,.4);border-radius:2px;cursor:pointer;font-size:11px;font-weight:600;color:#fff;background:rgba(255,255,255,.15);transition:background .12s;white-space:nowrap;font-family:inherit;}
+.xb:hover{background:rgba(255,255,255,.3);}
+.xb.g{background:#4e7a1e;border-color:#3e6418;}.xb.g:hover{background:#3e6418;}
+.xb.o{background:#c55a11;border-color:#9c4210;}.xb.o:hover{background:#9c4210;}
+.xb.r{background:#963634;border-color:#7a2a28;}.xb.r:hover{background:#7a2a28;}
+.xb.teal{background:#1a7a6d;border-color:#0f5f54;}.xb.teal:hover{background:#0f5f54;}
+.xb.purple{background:#6a1b9a;border-color:#4a148c;}.xb.purple:hover{background:#4a148c;}
+.page{max-width:1450px;margin:12px auto;padding:0 10px 40px;}
+.sheet{background:#fff;border:2px solid var(--b);box-shadow:0 4px 18px rgba(0,0,0,.22);}
+.sheet-header{background:var(--h1);color:#fff;text-align:center;padding:10px 16px;font-size:16px;font-weight:700;letter-spacing:.05em;border-bottom:3px solid var(--tot);}
+.sheet-header .sub-edit{background:transparent;border:none;outline:none;color:rgba(255,255,255,.7);font-size:11px;font-family:inherit;width:100%;text-align:center;margin-top:2px;}
+.sh{background:var(--h2);color:#fff;font-weight:700;font-size:12px;padding:5px 10px;display:flex;align-items:center;gap:8px;border-top:2px solid var(--b);border-bottom:1px solid var(--b);}
+.sh .sa{margin-left:auto;display:flex;gap:5px;}
+.ab{padding:2px 8px;border:1px solid rgba(255,255,255,.5);border-radius:2px;cursor:pointer;font-size:10.5px;color:#fff;background:rgba(255,255,255,.18);font-family:inherit;font-weight:600;}
+.ab:hover{background:rgba(255,255,255,.35);}
+.sh-edit{background:transparent;border:none;outline:none;color:#fff;font:inherit;font-size:12px;font-weight:700;flex:1;min-width:200px;}
+.xw{overflow-x:auto;}
+table.xl{width:100%;border-collapse:collapse;}
+table.xl th,table.xl td{border:1px solid var(--bl);padding:3px 6px;min-width:60px;height:22px;vertical-align:middle;text-align:center;}
+table.xl th{background:var(--h3);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;}
+table.xl th.tl{background:#2d6e5b;}
+table.xl th.eth{background:var(--h3);cursor:text;position:relative;}
+table.xl th.eth input{background:transparent;border:none;outline:none;color:#fff;font-size:11px;font-weight:700;text-align:center;width:100%;font-family:inherit;}
+table.xl td.lb{background:var(--sub);font-weight:700;text-align:left;white-space:nowrap;color:#1f497d;padding-left:8px;min-width:100px;}
+table.xl td.lb.eth{cursor:text;}
+table.xl td.lb.eth input{background:transparent;border:none;outline:none;color:#1f497d;font-weight:700;text-align:left;width:100%;font-family:inherit;font-size:11.5px;}
+table.xl td.tt{background:var(--totbg);font-weight:700;color:#7a3b00;}
+table.xl td.cp{background:var(--cmp);color:var(--cmpt);font-weight:700;}
+table.xl td.mn{background:var(--blu);font-weight:700;color:#1f497d;}
+table.xl td.ed{background:var(--yl);cursor:text;}
+table.xl td.ed:focus-within{background:#ffe066;outline:2px solid #1f497d;outline-offset:-1px;}
+table.xl td.residual{background:#d1f2eb;font-weight:700;color:#00695c;font-size:13px;}
+table.xl td.verr{background:var(--red)!important;position:relative;}
+table.xl td.verr::after{content:attr(data-err);position:absolute;bottom:-18px;left:2px;font-size:9px;color:var(--err);white-space:nowrap;z-index:10;background:#fff;padding:1px 4px;border:1px solid var(--err);border-radius:2px;}
+.ci{background:transparent;border:none;outline:none;width:100%;height:100%;text-align:center;font-size:11.5px;font-family:'Microsoft YaHei','PingFang SC',Arial,sans-serif;color:inherit;}
+.ci.lf{text-align:left;}
+select.ci{cursor:pointer;font-size:11px;}
+.db{background:none;border:none;cursor:pointer;color:#c00;font-size:12px;padding:0 2px;opacity:.5;font-family:inherit;}
+.db:hover{opacity:1;}
+.gap{height:14px;background:#f5f5f5;border-top:1px solid var(--bl);border-bottom:1px solid var(--bl);}
+.note-edit{padding:5px 12px;font-size:10.5px;min-height:20px;outline:none;border:none;width:100%;font-family:inherit;line-height:1.5;}
+.note-edit:focus{background:#fffde7;box-shadow:inset 0 0 0 2px #ffc000;}
+.note-green{background:#f0fdf4;color:#276221;border-top:1px dashed #aaa;}
+.note-yellow{background:#fffde7;color:#7a3b00;border-bottom:1px solid var(--bl);}
+.ir{display:flex;gap:0;flex-wrap:wrap;border-top:1px solid var(--bl);}
+.ic{flex:1;min-width:180px;padding:8px 12px;border-right:1px solid var(--bl);}
+.ic:last-child{border-right:none;}
+.ic .il{font-size:10.5px;color:#666;margin-bottom:2px;}
+.ic .iv{font-size:15px;font-weight:800;color:var(--h1);}
+.ic .iv.gn{color:#276221;}
+.ic .iv.og{color:#c55a11;}
+.ic .iv.cyan{color:#00695c;}
+.ic .ii{font-size:15px;font-weight:800;color:var(--h1);background:#fffde7;border:1.5px solid #ffc000;border-radius:2px;padding:1px 6px;width:120px;outline:none;font-family:inherit;}
+.ic .il-edit{font-size:10.5px;margin-bottom:2px;}
+.ic .il-edit input{background:transparent;border:none;outline:none;color:#666;font-size:10.5px;width:100%;font-family:inherit;border-bottom:1px dashed #ccc;}
+.ic .il-edit input:focus{border-bottom-color:#1f497d;color:#1f497d;}
+/* Modal */
+.modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:500;justify-content:center;align-items:flex-start;padding-top:40px;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:6px;box-shadow:0 8px 32px rgba(0,0,0,.35);width:92%;max-width:820px;max-height:80vh;overflow-y:auto;}
+.modal-head{background:var(--h1);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;border-radius:6px 6px 0 0;position:sticky;top:0;z-index:5;}
+.modal-head .ab{font-size:11px;}
+.modal-body{padding:12px 16px;}
+.ct-row{display:grid;grid-template-columns:40px 1fr 1fr 130px 34px;gap:6px;align-items:center;margin-bottom:6px;font-size:11.5px;}
+.ct-row-head{font-weight:700;color:var(--h1);font-size:11px;margin-bottom:4px;}
+.ct-row input,.ct-row select{border:1px solid #ccc;border-radius:2px;padding:3px 6px;font-size:11px;font-family:inherit;outline:none;}
+.ct-row input:focus,.ct-row select:focus{border-color:var(--h1);box-shadow:0 0 0 2px rgba(31,73,125,.15);}
+/* Formula editor */
+.formula-row{display:grid;grid-template-columns:1fr 60px 80px 80px 80px 60px 34px;gap:6px;align-items:center;margin-bottom:6px;font-size:11.5px;}
+.formula-row input,.formula-row select{border:1px solid #ccc;border-radius:2px;padding:3px 6px;font-size:11px;font-family:inherit;outline:none;width:100%;}
+.formula-row input:focus{border-color:var(--h1);}
+/* Validation panel */
+.val-panel{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--err);z-index:300;max-height:120px;overflow-y:auto;font-size:11px;box-shadow:0 -2px 12px rgba(0,0,0,.2);display:none;}
+.val-panel.open{display:block;}
+.val-panel-head{background:var(--err);color:#fff;padding:4px 12px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.val-panel-body{padding:6px 12px;}
+.val-item{padding:2px 0;color:#333;}
+.val-item b{color:var(--err);}
+.share-banner{background:linear-gradient(135deg,#1f497d,#2d6e5b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--b);font-size:11.5px;}
+.share-banner>div{flex:1;min-width:200px;}
+.share-banner .sb-label{font-size:10.5px;opacity:.8;margin-bottom:2px;}
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;background:#1f497d;color:#fff;padding:8px 16px;border-radius:4px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.3);}
+#toast.show{opacity:1;}
+.manual-score{background:#fffde7!important;border:2px solid #ffc000!important;}
+.paste-highlight{background:#b3e5fc!important;transition:background .5s;}
+/* Import overlay */
+.import-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:600;justify-content:center;align-items:center;}
+.import-overlay.open{display:flex;}
+.import-box{background:#fff;border-radius:8px;padding:30px;text-align:center;max-width:500px;box-shadow:0 8px 32px rgba(0,0,0,.3);}
+.import-box h3{color:var(--h1);margin-bottom:12px;}
+.import-box p{font-size:12px;color:#666;margin-bottom:16px;}
+.import-box input[type=file]{margin:10px 0;}
+@media print{.toolbar,.share-banner,.modal-bg,.val-panel{display:none;}.page{max-width:none;padding:0;margin:0;}.sheet{box-shadow:none;border:1px solid #000;}.ab,.db,.sa{display:none!important;}.gap{height:6px;}}
+@media(max-width:750px){table.xl th,table.xl td{padding:2px 4px;font-size:10.5px;}.sheet-header{font-size:13px;}.ct-row{grid-template-columns:30px 1fr 1fr 100px 28px;}.formula-row{grid-template-columns:1fr 50px 60px 60px 60px 50px 28px;}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="toolbar-title">📋 奖金分配表 <small>完全脱敏零数据版·全可编辑·带自查</small></div>
+  <div class="toolbar-month">📅 <input id="sheetMonth" value="" placeholder="脱敏月份"/></div>
+  <div class="bg">
+    <button class="xb" onclick="recalcAndRender()">⚡ 重算</button>
+    <button class="xb g" onclick="saveData()">💾 保存</button>
+    <button class="xb" onclick="loadData()">📂 读取</button>
+    <button class="xb teal" onclick="exportExcel()">📊 导出Excel</button>
+    <button class="xb o" onclick="exportHTML()">📄 导出HTML</button>
+    <button class="xb purple" onclick="openImportExcel()">📥 导入Excel</button>
+    <button class="xb" onclick="backupData()">💾 备份数据</button>
+    <button class="xb" onclick="restoreBackup()">📂 还原备份</button>
+    <button class="xb" onclick="window.print()">🖨️ 打印</button>
+    <button class="xb r" onclick="resetToZero()">↺ 重置清零</button>
+  </div>
+</div>
+<div class="page">
+<div class="sheet">
+  <div class="sheet-header">
+    <div id="sheetTitle">奖金分配表</div>
+    <input class="sub-edit" id="sheetSubtitle" value="" placeholder="点击编辑页面说明"/>
+  </div>
+  <!-- §1 -->
+  <div class="sh"><input class="sh-edit" id="sec1Title" value="" oninput="S.secTitles[0]=this.value"/></div>
+  <div class="ir">
+    <div class="ic"><div class="il-edit"><input value="可分配总奖金（元）" oninput="S.colLabels.totalPool=this.value"/></div><input class="ii" id="totalPool" value="0"/></div>
+    <div class="ic"><div class="il-edit"><input value="固定支出合计（元）" oninput="S.colLabels.deductTotal=this.value"/></div><div class="iv og" id="deductTotal">—</div></div>
+    <div class="ic"><div class="il-edit"><input value="可分配给各组（元）" oninput="S.colLabels.poolAfter=this.value"/></div><div class="iv gn" id="poolAfterDeduct">—</div></div>
+    <div class="ic"><div class="il-edit"><input value="工作量奖励合计（元）" oninput="S.colLabels.workTotalSum=this.value"/></div><div class="iv og" id="workTotalSum">—</div></div>
+    <div class="ic"><div class="il-edit"><input value="剩余可分配（元）" oninput="S.colLabels.residual=this.value"/></div><div class="iv cyan" id="residualPool">—</div></div>
+    <div class="ic"><div class="il-edit"><input value="各组住院总收入（元）" oninput="S.colLabels.incomeTotal=this.value"/></div><div class="iv" id="incomeTotal">—</div></div>
+  </div>
+  <div class="sh" style="background:#2d6e5b"><input class="sh-edit" id="sec1bTitle" value="" oninput="S.secTitles[1]=this.value"/><div class="sa"><button class="ab" onclick="addDeduct()">＋ 新增支出</button></div></div>
+  <div class="xw"><table class="xl" style="width:auto;"><thead><tr id="deduct-head"></tr></thead><tbody id="deduct-body"></tbody><tfoot><tr id="deduct-foot"></tr></tfoot></table></div>
+  <div class="gap"></div>
+  <!-- §2 -->
+  <div class="sh"><input class="sh-edit" id="sec2Title" value="" oninput="S.secTitles[2]=this.value"/><div class="sa"><button class="ab" onclick="addGroup()">＋ 新增组别</button></div></div>
+  <div class="xw"><table class="xl" id="tbl-income"><thead><tr id="income-head"></tr></thead><tbody id="income-body"></tbody><tfoot id="income-foot"></tfoot></table></div>
+  <div class="gap"></div>
+  <!-- §3 -->
+  <div class="sh"><input class="sh-edit" id="sec3Title" value="" oninput="S.secTitles[3]=this.value"/><div class="sa"><button class="ab" onclick="addWorkItem()">＋ 新增工作量项目</button></div></div>
+  <div class="xw"><table class="xl" id="tbl-workload"><thead><tr id="workload-head"></tr></thead><tbody id="workload-body"></tbody><tfoot id="workload-foot"></tfoot></table></div>
+  <div class="gap"></div>
+  <!-- §4 -->
+  <div class="sh"><input class="sh-edit" id="sec4Title" value="" oninput="S.secTitles[4]=this.value"/><div class="sa"><button class="ab" onclick="openCalcTypeEditor()">✏️ 计算方式</button><button class="ab" onclick="openFormulaEditor()">🔧 公式编辑</button><button class="ab" onclick="addIndicator()">＋ 新增指标</button></div></div>
+  <div class="xw"><table class="xl" id="tbl-indicators"><thead><tr id="indicator-head"></tr></thead><tbody id="indicator-body"></tbody><tfoot id="indicator-foot"></tfoot></table></div>
+  <div contenteditable="true" class="note-edit note-green" id="note4" oninput="S.notes.section4=this.innerText"></div>
+  <div class="gap"></div>
+  <!-- §5 -->
+  <div class="sh"><input class="sh-edit" id="sec5Title" value="" oninput="S.secTitles[5]=this.value"/></div>
+  <div class="xw"><table class="xl" id="tbl-kh-actual"><thead><tr id="kh-actual-head"></tr></thead><tbody id="kh-actual-body"></tbody></table></div>
+  <br/>
+  <div class="sh" style="background:#2d4e70;"><input class="sh-edit" id="sec5bTitle" value="" oninput="S.secTitles[6]=this.value"/><div class="sa"><button class="ab" onclick="toggleManualScore()">✏️ 切换手动/自动</button></div></div>
+  <div class="xw"><table class="xl" id="tbl-kh-score"><thead><tr id="kh-score-head"></tr></thead><tbody id="kh-score-body"></tbody><tfoot id="kh-score-foot"></tfoot></table></div>
+  <div class="gap"></div>
+  <!-- §6 -->
+  <div class="sh"><input class="sh-edit" id="sec6Title" value="" oninput="S.secTitles[7]=this.value"/></div>
+  <div class="xw"><table class="xl" id="tbl-group-bonus"><thead><tr id="group-bonus-head"></tr></thead><tbody id="group-bonus-body"></tbody></table></div>
+  <div class="gap"></div>
+  <!-- §7 -->
+  <div class="sh"><input class="sh-edit" id="sec7Title" value="" oninput="S.secTitles[8]=this.value"/><div class="sa"><button class="ab" onclick="addMember()">＋ 新增人员</button></div></div>
+  <div contenteditable="true" class="note-edit note-yellow" id="note7" oninput="S.notes.section7=this.innerText"></div>
+  <div class="xw"><table class="xl" id="tbl-members"><thead><tr id="members-head"></tr></thead><tbody id="members-body"></tbody><tfoot id="members-foot"></tfoot></table></div>
+  <!-- 签注 -->
+  <div style="border-top:2px solid var(--b);padding:10px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#f8f9fa;font-size:11px;color:#555;">
+    <div><span contenteditable="true" style="border-bottom:1px dashed #aaa;outline:none" oninput="S.colLabels.maker=this.innerText">制表人</span>：<input id="maker" value="" style="border:none;border-bottom:1px solid #aaa;background:transparent;outline:none;font-size:11px;width:80px;"/>
+    &nbsp;&nbsp; <span contenteditable="true" style="border-bottom:1px dashed #aaa;outline:none" oninput="S.colLabels.approver=this.innerText">科主任审核</span>：<input id="approver" value="" style="border:none;border-bottom:1px solid #aaa;background:transparent;outline:none;font-size:11px;width:80px;"/>
+    &nbsp;&nbsp; <span contenteditable="true" style="border-bottom:1px dashed #aaa;outline:none" oninput="S.colLabels.signDate=this.innerText">日期</span>：<input id="signDate" value="" style="border:none;border-bottom:1px solid #aaa;background:transparent;outline:none;font-size:11px;width:90px;"/></div>
+    <div contenteditable="true" style="color:#1f497d;font-weight:600;outline:none;border-bottom:1px dashed transparent;" onfocus="this.style.borderBottomColor='#1f497d'" onblur="this.style.borderBottomColor='transparent';S.notes.footer=this.innerText" id="footerText"></div>
+  </div>
+  <div class="share-banner">
+    <div><div class="sb-label">📊 导出Excel</div>点击工具栏「📊 导出Excel」→ 生成彩色带公式的.xlsx文件</div>
+    <div><div class="sb-label">📥 导入Excel</div>点击「📥 导入Excel」→ 选择Excel文件导入数据</div>
+    <div><div class="sb-label">📋 多格粘贴</div>从Excel复制多格→在网页黄格Ctrl+V一键粘贴</div>
+    <div><div class="sb-label">🔧 公式编辑</div>点击§4「🔧 公式编辑」→ 修改扣分系数和计算参数</div>
+  </div>
+</div>
+</div>
+<!-- Calc Type Editor Modal -->
+<div class="modal-bg" id="ctModalBg" onclick="if(event.target===this)closeCalcTypeEditor()">
+  <div class="modal"><div class="modal-head">✏️ 编辑计算方式<div style="margin-left:auto;display:flex;gap:5px;"><button class="ab" onclick="addCalcType()">＋ 新增</button><button class="ab" onclick="closeCalcTypeEditor()" style="background:rgba(255,255,255,.3)">✕ 关闭</button></div></div>
+    <div class="modal-body"><div class="ct-row ct-row-head"><div>#</div><div>显示名称</div><div>说明描述</div><div>计算逻辑</div><div></div></div><div id="ctEditorRows"></div>
+    <div style="margin-top:10px;padding:8px;background:#f0fdf4;border-radius:4px;font-size:10.5px;color:#276221;">💡 <b>计算逻辑</b>决定分数如何计算；<b>显示名称</b>和<b>说明描述</b>可自由编辑。选"手动填写"可在§5直接打分。</div></div>
+  </div>
+</div>
+<!-- Formula Editor Modal -->
+<div class="modal-bg" id="fModalBg" onclick="if(event.target===this)closeFormulaEditor()">
+  <div class="modal"><div class="modal-head">🔧 公式参数编辑<div style="margin-left:auto;display:flex;gap:5px;"><button class="ab" onclick="closeFormulaEditor()" style="background:rgba(255,255,255,.3)">✕ 关闭</button></div></div>
+    <div class="modal-body">
+      <div class="formula-row" style="font-weight:700;color:var(--h1);font-size:11px;">
+        <div>指标名称</div><div>满分</div><div>目标值</div><div>每单位扣分</div><div>计算方式</div><div>扣分类型</div><div></div>
+      </div>
+      <div id="formulaEditorRows"></div>
+      <div style="margin-top:10px;padding:8px;background:#e0f7fa;border-radius:4px;font-size:10.5px;color:#00695c;">
+        💡 <b>每单位扣分</b>：如"每下降1%扣0.2分"，则填0.2。改完后§5得分自动按新公式重算。<br>
+        <b>扣分类型</b>：<b>差值</b>=实际与目标的绝对差×perUnit；<b>百分比</b>=差值/目标×100×perUnit；<b>达标</b>=达标满分否则0；<b>比例</b>=实际/目标×满分；<b>手动</b>=§5直接填分数
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Import overlay -->
+<div class="import-overlay" id="importOverlay">
+  <div class="import-box">
+    <h3>📥 导入Excel数据</h3>
+    <p>选择本软件导出的Excel文件；修改过黄色输入格后可直接导回，并重新计算</p>
+    <input type="file" id="importFile" accept=".xlsx,.xls" onchange="doImportExcel(event)"/>
+    <br/><br/>
+    <button class="xb r" onclick="closeImportExcel()" style="color:#fff;padding:8px 20px;">取消</button>
+  </div>
+</div>
+<!-- Validation Panel -->
+<div class="val-panel" id="valPanel"><div class="val-panel-head">⚠️ 数据检查发现问题<button class="ab" style="margin-left:auto" onclick="document.getElementById('valPanel').classList.remove('open')">收起</button></div><div class="val-panel-body" id="valBody"></div></div>
+<div id="toast"></div>
+<script>
+// ===== STATE =====
+let S = {};
+// ===== CALC LOGICS =====
+const CALC_LOGICS = {
+  highBetter:    {fn:function(ind,actual){const a=parseFloat(actual),t=parseFloat(ind.target)||0,mx=parseFloat(ind.max)||0,pu=parseFloat(ind.perUnit)||0;if(isNaN(a))return 0;if(a>=t)return mx;const d=t>0?(t-a)/t*100:0;return Math.max(0,mx-d*pu);},desc:'实际≥目标满分，否则按差值%扣分'},
+  lowBetter:     {fn:function(ind,actual){const a=parseFloat(actual),t=parseFloat(ind.target)||0,mx=parseFloat(ind.max)||0,pu=parseFloat(ind.perUnit)||0;if(isNaN(a))return 0;if(a<=t)return mx;return Math.max(0,mx-(a-t)*pu);},desc:'实际≤目标满分，否则按差值扣分'},
+  lowBetterPct:  {fn:function(ind,actual){const a=parseFloat(actual),t=parseFloat(ind.target)||0,mx=parseFloat(ind.max)||0,pu=parseFloat(ind.perUnit)||0;if(isNaN(a))return 0;if(a<=t)return mx;const o=t>0?(a-t)/t*100:0;return Math.max(0,mx-o*pu);},desc:'按百分比超出扣分'},
+  highThreshold: {fn:function(ind,actual){const a=parseFloat(actual),t=parseFloat(ind.target)||0,mx=parseFloat(ind.max)||0;if(isNaN(a))return 0;return a>=t?mx:0;},desc:'达标即满分'},
+  lowThreshold:  {fn:function(ind,actual){const a=parseFloat(actual),t=parseFloat(ind.target)||0,mx=parseFloat(ind.max)||0;if(isNaN(a))return 0;return a<=t?mx:0;},desc:'不超标即满分'},
+  ratio:         {fn:function(ind,actual){const a=parseFloat(actual),t=parseFloat(ind.target)||0,mx=parseFloat(ind.max)||0;if(isNaN(a))return 0;return t>0?Math.min(mx,(a/t)*mx):0;},desc:'实/目标×满分'},
+  perMemberQuota:{fn:function(ind,actual,groupIdx){const a=parseFloat(actual),quota=parseFloat(ind.target)||0,mx=parseFloat(ind.max)||0;if(isNaN(a))return 0;const cnt=getActiveMemberCount(groupIdx);const denom=cnt*quota;return denom>0?Math.min(mx,Math.max(0,(a/denom)*mx)):0;},desc:'实际数÷(有效组员数×定额)×满分'},
+  manual:        {fn:function(ind,actual){const a=parseFloat(actual),mx=parseFloat(ind.max)||0;if(isNaN(a))return 0;return Math.min(mx,Math.max(0,a));},desc:'在§5手填分数'},
+};
+// ===== DEFAULT =====
+function getDefault(){
+  return {
+    month:'脱敏月份',maker:'',approver:'',signDate:'',totalPool:0,
+    colLabels:{
+      totalPool:'可分配总奖金（元）',deductTotal:'固定支出合计（元）',poolAfter:'可分配给各组（元）',
+      workTotalSum:'工作量奖励合计（元）',residual:'剩余可分配（元）',incomeTotal:'各组住院总收入（元）',
+      deductItem:'支出项目',deductAmt:'金额（元）',deductTotal2:'合计支出',
+      groupName:'组别名称',groupIncome:'住院纯收入（元）',groupRatio:'收入占比',groupBase:'基础分配奖金（元）',groupTotal:'合计',
+      workItem:'项目',workUnit:'单位',workRate:'单价(元)',workTotal:'合计金额',workSubtotal:'各组工作量奖励小计（元）',workResidual:'余额（元）',
+      indName:'指标名称',indMax:'满分',indTarget:'目标值',indRule:'扣分细则',indCalc:'计算方式',indPerUnit:'每单位扣分',indMaxTotal:'满分合计',
+      khName:'指标名称',khMax:'满分',khTarget:'目标值',
+      khScoreName:'指标',khScoreMax:'满分',khTotal:'总分',khRate:'达标率',
+      gbItem:'项目',gbTotal:'合计',gbRatio:'收入占比',gbBase:'基础奖金（元）',gbAssessed:'考核后基础奖金（元）',gbDeduct:'考核扣回金额（元）',gbRedistribute:'扣回再分配金额（元）',gbWork:'工作量奖励（组内）（元）',gbScore:'考核得分',gbRate:'考核达标率',gbScoreShare:'考核分占比',gbFinal:'最终组奖金（元）',
+      memName:'编号',memGroup:'所属组',memCoeff:'职级系数',memFixed:'固定补贴(元)',memWork:'个人工作量(次)',memShare:'组内系数占比',memFrom:'从组奖金分得',memFinal:'最终奖金(元)',memTotal:'合计发放',
+      maker:'制表人',approver:'科主任审核',signDate:'日期',
+    },
+    notes:{
+      subtitle:'💡 完全脱敏零数据版：所有业务数值均为0；导出Excel保留底层公式，修改黄色输入格后可直接导回本软件。',
+      section4:'📌 越高越好：实际≥目标满分，否则按差值%扣分；越低越好：实际≤目标满分，否则按差值扣分；%越低越好：按百分比超出扣分；≥目标满分：达标即满分；≤目标满分：不超标即满分；比例：实/目标×满分；手动：在§5直接填写分数。点击「🔧 公式编辑」可修改每单位扣分等参数',
+      section7:'💡 逻辑：固定支出先扣除；工作量奖励先预留；余额按收入占比形成基础奖金；考核扣回金额不沉淀，按考核分占比重新分配；最终个人奖金=组最终奖金×本人系数占比+固定补贴+个人直发工作量奖励；本版所有业务数值均置零，仅保留表格结构和计算框架。',
+      footer:'奖金分配表 · 全可编辑自动计算版',
+    },
+    secTitles:['§1 奖金总池与固定支出','固定支出明细','§2 各组住院纯收入（决定奖金基础分配比例）','§3 工作量奖励统计','§4 考核指标设置（可增删改所有指标）','§5 各组考核实际值（黄色格填写本月数据）','§5b 各组考核得分汇总（可自动可手动）','§6 各组奖金分配汇总（自动联动）','§7 个人奖金核算明细'],
+    calcTypes:[
+      {key:'highBetter',label:'越高越好（差值扣分）',desc:'实际≥目标满分，否则按差值%扣分'},
+      {key:'lowBetter',label:'越低越好（差值扣分）',desc:'实际≤目标满分，否则按差值扣分'},
+      {key:'lowBetterPct',label:'%越低越好（%差扣分）',desc:'按百分比超出扣分'},
+      {key:'highThreshold',label:'≥目标满分 / 否则0',desc:'达标即满分'},
+      {key:'lowThreshold',label:'≤目标满分 / 否则0',desc:'不超标即满分'},
+      {key:'ratio',label:'比例（实/目标×满分）',desc:'实/目标×满分'},
+      {key:'perMemberQuota',label:'定额比例',desc:'实际数÷(有效组员数×定额)×满分'},
+      {key:'manual',label:'手动填写',desc:'在§5直接填写分数'},
+    ],
+    groups:[{name:'A组',income:0},{name:'B组',income:0},{name:'C组',income:0},{name:'D组',income:0},{name:'E组',income:0},{name:'F组',income:0},{name:'G组',income:0}],
+    deducts:[{label:'项目1',amount:0},{label:'项目2',amount:0},{label:'项目3',amount:0},{label:'项目4',amount:0},{label:'项目5',amount:0},{label:'项目6',amount:0},{label:'项目7',amount:0},{label:'项目8',amount:0},{label:'项目9',amount:0},{label:'项目10',amount:0},{label:'项目11',amount:0}],
+    workItems:[{name:'项目1',unit:'次',rate:0,toGroup:true,data:[0,0,0,0,0,0,0]},{name:'项目2',unit:'次',rate:0,toGroup:true,data:[0,0,0,0,0,0,0]},{name:'项目3',unit:'人',rate:0,toGroup:true,data:[0,0,0,0,0,0,0]},{name:'项目4',unit:'次',rate:0,toGroup:false,data:[0,0,0,0,0,0,0]}],
+    indicators:[{name:'项目1',max:0,target:0,rule:'按规则计算',calcType:'highBetter',perUnit:0},{name:'项目2',max:0,target:0,rule:'按规则计算',calcType:'lowBetter',perUnit:0},{name:'项目3',max:0,target:0,rule:'按规则计算',calcType:'perMemberQuota',perUnit:0},{name:'项目4',max:0,target:0,rule:'按规则计算',calcType:'lowBetterPct',perUnit:0},{name:'项目5',max:0,target:0,rule:'按规则计算',calcType:'lowThreshold',perUnit:0},{name:'项目6',max:0,target:0,rule:'按规则计算',calcType:'highThreshold',perUnit:0},{name:'项目7',max:0,target:0,rule:'按规则计算',calcType:'highThreshold',perUnit:0},{name:'项目8',max:0,target:0,rule:'按规则计算',calcType:'highThreshold',perUnit:0},{name:'项目9',max:0,target:0,rule:'按规则计算',calcType:'highThreshold',perUnit:0}],
+    khActual:[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],
+    khManualOverride:{},
+    members:[{name:'1号',groupIdx:0,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'2号',groupIdx:0,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'3号',groupIdx:1,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'4号',groupIdx:1,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'5号',groupIdx:2,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'6号',groupIdx:2,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'7号',groupIdx:3,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'8号',groupIdx:3,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'9号',groupIdx:4,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'10号',groupIdx:4,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'11号',groupIdx:5,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'12号',groupIdx:5,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'13号',groupIdx:6,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'14号',groupIdx:6,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'15号',groupIdx:6,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'16号',groupIdx:6,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'17号',groupIdx:0,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'18号',groupIdx:0,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'19号',groupIdx:0,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]},{name:'20号',groupIdx:0,coeff:0,fixedBonus:0,workPersonal:[0,0,0,0]}],
+  };
+}
+// ===== INIT =====
+window.addEventListener('DOMContentLoaded',()=>{const saved=localStorage.getItem('bonusTableZeroV1');S=saved?JSON.parse(saved):getDefault();ensureSizes();applyMeta();renderAll();recalcAndRender();});
+function ensureSizes(){
+  const n=S.groups.length,m=S.indicators.length,w=S.workItems.length;
+  S.workItems.forEach(wi=>{if(!wi.data)wi.data=[];while(wi.data.length<n)wi.data.push(0);wi.data.length=n;});
+  if(!S.khActual)S.khActual=[];while(S.khActual.length<m)S.khActual.push(new Array(n).fill(''));S.khActual.length=m;
+  S.khActual.forEach((row,i)=>{if(!Array.isArray(row))S.khActual[i]=new Array(n).fill('');else{while(row.length<n)row.push('');row.length=n;}});
+  S.members.forEach(mb=>{if(!mb.workPersonal)mb.workPersonal=new Array(w).fill(0);while(mb.workPersonal.length<w)mb.workPersonal.push(0);mb.workPersonal.length=w;});
+  if(!S.secTitles)S.secTitles=getDefault().secTitles;while(S.secTitles.length<9)S.secTitles.push('');
+  if(!S.calcTypes)S.calcTypes=getDefault().calcTypes;if(!S.notes)S.notes=getDefault().notes;if(!S.colLabels)S.colLabels=getDefault().colLabels;
+  if(!S.khManualOverride)S.khManualOverride={};
+  if(!S.colLabels.workTotalSum)S.colLabels.workTotalSum='工作量奖励合计（元）';
+  if(!S.colLabels.residual)S.colLabels.residual='剩余可分配（元）';
+  if(!S.colLabels.workResidual)S.colLabels.workResidual='余额（元）';
+  if(!S.colLabels.gbAssessed)S.colLabels.gbAssessed='考核后基础奖金（元）';
+  if(!S.colLabels.gbDeduct)S.colLabels.gbDeduct='考核扣回金额（元）';
+  if(!S.colLabels.gbRedistribute)S.colLabels.gbRedistribute='扣回再分配金额（元）';
+  if(!S.colLabels.gbScoreShare)S.colLabels.gbScoreShare='考核分占比';
+}
+function applyMeta(){
+  const ids=['sec1Title','sec1bTitle','sec2Title','sec3Title','sec4Title','sec5Title','sec5bTitle','sec6Title','sec7Title'];
+  ids.forEach((id,i)=>{const el=document.getElementById(id);if(el&&S.secTitles[i])el.value=S.secTitles[i];});
+  document.getElementById('sheetMonth').value=S.month||'';
+  document.getElementById('sheetTitle').textContent=`${S.month||''} 奖金分配表`;
+  document.getElementById('totalPool').value=(S.totalPool ?? 0);
+  document.getElementById('maker').value=S.maker||'';document.getElementById('approver').value=S.approver||'';document.getElementById('signDate').value=S.signDate||'';
+  if(S.notes){document.getElementById('sheetSubtitle').value=S.notes.subtitle||'';document.getElementById('note4').innerText=S.notes.section4||'';document.getElementById('note7').innerText=S.notes.section7||'';document.getElementById('footerText').innerText=S.notes.footer||'';}
+}
+function L(k){return S.colLabels?.[k]||getDefault().colLabels[k]||k;}
+function renderAll(){renderDeducts();renderIncome();renderWorkload();renderIndicators();renderKHActual();renderKHScore();renderGroupBonus();renderMembers();}
+// ===== Editable th helper =====
+function eth(label,oninput,minW){return `<th class="eth" style="${minW?'min-width:'+minW+'px':''}"><input value="${esc(label)}" oninput="${oninput}" onkeydown="if(event.key==='Enter')this.blur()"/></th>`;}
+function elb(label,oninput){return `<td class="lb eth"><input value="${esc(label)}" oninput="${oninput}" onkeydown="if(event.key==='Enter')this.blur()"/></td>`;}
+// ===== PASTE FROM EXCEL =====
+function setupPaste(el){
+  el.addEventListener('paste',function(e){
+    const clip=e.clipboardData?.getData('text/plain')||'';
+    if(!clip.includes('\t')&&!clip.includes('\n'))return; // single cell, normal paste
+    e.preventDefault();
+    const rows=clip.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').filter(r=>r);
+    const cells=rows.map(r=>r.split('\t'));
+    // Find current cell position
+    const td=el.closest('td');
+    const tr=td.parentElement;
+    const tbody=tr.parentElement;
+    const startRow=Array.from(tbody.children).indexOf(tr);
+    const startCol=Array.from(tr.children).indexOf(td);
+    // Fill cells
+    cells.forEach((row,ri)=>{
+      const targetTr=tbody.children[startRow+ri];
+      if(!targetTr)return;
+      row.forEach((val,ci)=>{
+        const targetTd=targetTr.children[startCol+ci];
+        if(!targetTd)return;
+        const input=targetTd.querySelector('input');
+        if(input&&!input.readOnly){
+          input.value=val.trim();
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          targetTd.classList.add('paste-highlight');
+          setTimeout(()=>targetTd.classList.remove('paste-highlight'),800);
+        }
+      });
+    });
+    recalcAndRender();
+    toast('📋 已粘贴'+cells.length+'行×'+(cells[0]?.length||0)+'列');
+  });
+}
+// ===== Validation =====
+function validateInline(el){
+  const val=el.value.trim();
+  if(val===''||!isNaN(parseFloat(val))){el.closest('td')?.classList.remove('verr');el.closest('td')?.removeAttribute('data-err');return true;}
+  el.closest('td')?.classList.add('verr');el.closest('td')?.setAttribute('data-err','⚠ 应为数字');return false;
+}
+function runValidation(){
+  const errs=[];
+  if(isNaN(parseFloat(document.getElementById('totalPool')?.value)))errs.push('<b>可分配总奖金</b>应为数字');
+  S.deducts.forEach((d,i)=>{if(isNaN(parseFloat(d.amount))&&d.amount!==0)errs.push(`<b>支出#${i+1}</b>金额应为数字`);});
+  S.groups.forEach((g,i)=>{if(isNaN(parseFloat(g.income)))errs.push(`<b>${g.name}</b>收入应为数字`);});
+  S.workItems.forEach((wi,i)=>{if(isNaN(parseFloat(wi.rate)))errs.push(`<b>${wi.name}</b>单价应为数字`);wi.data.forEach((v,j)=>{if(v!==''&&isNaN(parseFloat(v)))errs.push(`<b>${wi.name}/${S.groups[j]?.name||j}</b>数量应为数字`);});});
+  S.indicators.forEach((ind,i)=>{if(isNaN(parseFloat(ind.max)))errs.push(`<b>${ind.name}</b>满分应为数字`);if(isNaN(parseFloat(ind.target)))errs.push(`<b>${ind.name}</b>目标值应为数字`);if(isNaN(parseFloat(ind.perUnit)))errs.push(`<b>${ind.name}</b>每单位扣分应为数字`);});
+  S.indicators.forEach((ind,i)=>{if(ind.calcType!=='manual'){S.groups.forEach((_,j)=>{const v=S.khActual[i]?.[j];if(v!==''&&v!==undefined&&isNaN(parseFloat(v)))errs.push(`<b>§5 ${ind.name}/${S.groups[j]?.name||j}</b>实际值应为数字`);});}});
+  S.members.forEach((m,i)=>{if(isNaN(parseFloat(m.coeff)))errs.push(`<b>${m.name}</b>职级系数应为数字`);if(isNaN(parseFloat(m.fixedBonus)))errs.push(`<b>${m.name}</b>固定补贴应为数字`);});
+  const dt=S.deducts.reduce((s,d)=>s+Number(d.amount),0);
+  if(S.totalPool<dt)errs.push('<b>⚠️ 可分配总奖金</b>小于固定支出合计，将导致各组奖金为负');
+  const totalCoeff=S.groups.map((_,j)=>S.members.filter(m=>m.groupIdx===j).reduce((s,m)=>s+Number(m.coeff||0),0));
+  totalCoeff.forEach((tc,j)=>{if(tc===0&&S.members.some(m=>m.groupIdx===j))errs.push(`<b>${S.groups[j]?.name}</b>组内所有职级系数之和为0，无法分配奖金`);});
+  // Logic: residual check
+  const pool=Math.max(0,S.totalPool-dt);
+  const wd=calcWorkData();
+  if(pool<wd.total)errs.push('<b>⚠️ 剩余可分配</b>小于工作量奖励合计，基础奖金将为负');
+  const panel=document.getElementById('valPanel'),body=document.getElementById('valBody');
+  if(errs.length){body.innerHTML=errs.map(e=>`<div class="val-item">❌ ${e}</div>`).join('');panel.classList.add('open');}
+  else{panel.classList.remove('open');}
+  return errs;
+}
+// ===== RENDER =====
+function renderDeducts(){
+  const cl=S.colLabels;
+  document.getElementById('deduct-head').innerHTML=`${eth(cl.deductItem,'S.colLabels.deductItem=this.querySelector("input").value',160)}${eth(cl.deductAmt,'S.colLabels.deductAmt=this.querySelector("input").value',100)}<th style="width:34px">删</th>`;
+  document.getElementById('deduct-body').innerHTML=S.deducts.map((d,i)=>`<tr><td class="ed"><input class="ci lf" value="${esc(d.label)}" oninput="S.deducts[${i}].label=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci num-field" value="${d.amount}" oninput="validateInline(this)" onblur="S.deducts[${i}].amount=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td><button class="db" onclick="delDeduct(${i})">✕</button></td></tr>`).join('');
+  document.getElementById('deduct-foot').innerHTML=`<tr>${elb(cl.deductTotal2,'S.colLabels.deductTotal2=this.querySelector("input").value')}<td class="tt" id="deductTotalCell">—</td><td></td></tr>`;
+  // Setup paste
+  setTimeout(()=>document.querySelectorAll('#deduct-body .ci').forEach(el=>setupPaste(el)),0);
+}
+function getActiveMemberCount(groupIdx){
+  const n=S.members.filter(m=>m.groupIdx===groupIdx && Number(m.coeff||0)>0).length;
+  return n>0?n:1;
+}
+function calcWorkData(){
+  const groupWork=S.groups.map((_,j)=>S.workItems.filter(wi=>wi.toGroup).reduce((s,wi)=>s+(Number(wi.data?.[j])||0)*(Number(wi.rate)||0),0));
+  const groupWorkTotal=groupWork.reduce((a,b)=>a+b,0);
+  let directPersonal=0;
+  S.members.forEach(m=>{
+    S.workItems.forEach((wi,idx)=>{
+      if(!wi.toGroup) directPersonal+=(Number(m.workPersonal?.[idx])||0)*(Number(wi.rate)||0);
+    });
+  });
+  return {groupWork,groupWorkTotal,directPersonal,total:groupWorkTotal+directPersonal};
+}
+function renderIncome(){
+  const cl=S.colLabels,dt=S.deducts.reduce((s,d)=>s+Number(d.amount),0),pool=Math.max(0,(S.totalPool||0)-dt),
+        wd=calcWorkData(),residual=Math.max(0,pool-wd.total),ti=S.groups.reduce((s,g)=>s+Number(g.income),0);
+  document.getElementById('income-head').innerHTML=`${eth(cl.groupName,'S.colLabels.groupName=this.querySelector("input").value',130)}${eth(cl.groupIncome,'S.colLabels.groupIncome=this.querySelector("input").value')}${eth(cl.groupRatio,'S.colLabels.groupRatio=this.querySelector("input").value')}${eth(cl.groupBase,'S.colLabels.groupBase=this.querySelector("input").value')}<th style="width:34px">删</th>`;
+  document.getElementById('income-body').innerHTML=S.groups.map((g,i)=>{const r=ti>0?g.income/ti:0;return`<tr><td class="ed"><input class="ci lf" value="${esc(g.name)}" oninput="S.groups[${i}].name=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci num-field" value="${g.income}" oninput="validateInline(this)" onblur="S.groups[${i}].income=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="cp">${ti?pct(r):'-'}</td><td class="cp">${fmt(residual*r)}</td><td><button class="db" onclick="delGroup(${i})">✕</button></td></tr>`;}).join('');
+  document.getElementById('income-foot').innerHTML=`<tr>${elb(cl.groupTotal,'S.colLabels.groupTotal=this.querySelector("input").value')}<td class="tt" id="income-total-amt">—</td><td class="tt">100%</td><td class="tt" id="income-total-bonus">—</td><td></td></tr>`;
+  setTimeout(()=>document.querySelectorAll('#income-body .ci').forEach(el=>setupPaste(el)),0);
+}
+function renderWorkload(){
+  const cl=S.colLabels,n=S.groups.length,
+        dt=S.deducts.reduce((s,d)=>s+Number(d.amount),0),pool=Math.max(0,(S.totalPool||0)-dt);
+  document.getElementById('workload-head').innerHTML=`${eth(cl.workItem,'S.colLabels.workItem=this.querySelector("input").value',130)}${eth(cl.workUnit,'S.colLabels.workUnit=this.querySelector("input").value',50)}${eth(cl.workRate,'S.colLabels.workRate=this.querySelector("input").value',60)}${S.groups.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th class="tl">${esc(cl.workTotal)}</th><th style="width:34px">删</th>`;
+  document.getElementById('workload-body').innerHTML=S.workItems.map((wi,wiIdx)=>{const gc=S.groups.map((_,j)=>`<td class="ed"><input class="ci num-field" value="${wi.data[j]||0}" oninput="validateInline(this)" onblur="S.workItems[${wiIdx}].data[${j}]=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td>`).join('');const total=wi.data.reduce((s,v)=>s+Number(v),0)*wi.rate;return`<tr><td class="ed"><input class="ci lf" value="${esc(wi.name)}" oninput="S.workItems[${wiIdx}].name=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci" value="${esc(wi.unit)}" oninput="S.workItems[${wiIdx}].unit=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci num-field" value="${wi.rate}" oninput="validateInline(this)" onblur="S.workItems[${wiIdx}].rate=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td>${gc}<td class="mn">${fmt(total)}</td><td><button class="db" onclick="delWorkItem(${wiIdx})">✕</button></td></tr>`;}).join('');
+  const wd=calcWorkData(),gwb=wd.groupWork,twb=wd.groupWorkTotal;
+  const residual=Math.max(0,pool-wd.total);
+  document.getElementById('workload-foot').innerHTML=
+    `<tr>${elb(cl.workSubtotal,'S.colLabels.workSubtotal=this.querySelector("input").value',3)}<td></td><td></td>${gwb.map(v=>`<td class="tt">${fmt(v)}</td>`).join('')}<td class="tt">${fmt(twb)}</td><td></td></tr>`+
+    `<tr><td class="lb">个人直发工作量奖励合计（元）</td><td></td><td></td>${S.groups.map(()=>'<td></td>').join('')}<td class="tt">${fmt(wd.directPersonal)}</td><td></td></tr>`+
+    `<tr>${elb(cl.workResidual,'S.colLabels.workResidual=this.querySelector("input").value',3)}<td></td><td></td>${S.groups.map(()=>'<td></td>').join('')}<td class="residual">${fmt(residual)}</td><td></td></tr>`;
+  window._groupWorkBonus=gwb;
+  setTimeout(()=>document.querySelectorAll('#workload-body .ci').forEach(el=>setupPaste(el)),0);
+}
+function renderIndicators(){
+  const cl=S.colLabels;
+  document.getElementById('indicator-head').innerHTML=`${eth(cl.indName,'S.colLabels.indName=this.querySelector("input").value',150)}${eth(cl.indMax,'S.colLabels.indMax=this.querySelector("input").value',55)}${eth(cl.indTarget,'S.colLabels.indTarget=this.querySelector("input").value',80)}${eth(cl.indRule,'S.colLabels.indRule=this.querySelector("input").value',220)}${eth(cl.indCalc,'S.colLabels.indCalc=this.querySelector("input").value',160)}${eth(cl.indPerUnit,'S.colLabels.indPerUnit=this.querySelector("input").value',60)}<th style="width:34px">删</th>`;
+  document.getElementById('indicator-body').innerHTML=S.indicators.map((ind,i)=>`<tr><td class="ed"><input class="ci lf" value="${esc(ind.name)}" oninput="S.indicators[${i}].name=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci num-field" value="${ind.max}" style="width:50px" oninput="validateInline(this)" onblur="S.indicators[${i}].max=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci num-field" value="${ind.target}" oninput="validateInline(this)" onblur="S.indicators[${i}].target=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci lf" value="${esc(ind.rule)}" oninput="S.indicators[${i}].rule=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><select class="ci" onchange="S.indicators[${i}].calcType=this.value;recalcAndRender()">${S.calcTypes.map(ct=>`<option value="${ct.key}"${ind.calcType===ct.key?' selected':''}>${esc(ct.label)}</option>`).join('')}</select></td><td class="ed"><input class="ci num-field" value="${ind.perUnit||0}" oninput="validateInline(this)" onblur="S.indicators[${i}].perUnit=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td><button class="db" onclick="delIndicator(${i})">✕</button></td></tr>`).join('');
+  document.getElementById('indicator-foot').innerHTML=`<tr>${elb(cl.indMaxTotal,'S.colLabels.indMaxTotal=this.querySelector("input").value')}<td class="tt" id="ind-max-total">—</td><td colspan="5"></td></tr>`;
+  setTimeout(()=>document.querySelectorAll('#indicator-body .ci').forEach(el=>setupPaste(el)),0);
+}
+function renderKHActual(){
+  ensureSizes();const cl=S.colLabels;
+  document.getElementById('kh-actual-head').innerHTML=`${eth(cl.khName,'S.colLabels.khName=this.querySelector("input").value',140)}${eth(cl.khMax,'S.colLabels.khMax=this.querySelector("input").value',60)}${eth(cl.khTarget,'S.colLabels.khTarget=this.querySelector("input").value',70)}${S.groups.map(g=>`<th>${esc(g.name)}</th>`).join('')}`;
+  document.getElementById('kh-actual-body').innerHTML=S.indicators.map((ind,i)=>{
+    const isManual=ind.calcType==='manual';
+    const cells=S.groups.map((_,j)=>{
+      const val=S.khActual[i]?.[j]??'';
+      if(isManual)return`<td class="ed manual-score"><input class="ci" value="${val}" placeholder="填分数" oninput="S.khActual[${i}][${j}]=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td>`;
+      return`<td class="ed"><input class="ci num-field" value="${val}" oninput="validateInline(this)" onblur="S.khActual[${i}][${j}]=this.value;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td>`;
+    }).join('');
+    return`<tr><td class="lb">${esc(ind.name)}</td><td style="background:var(--gn);font-weight:700;color:#276221">${ind.max}</td><td style="background:#e8f4f8;font-weight:700;color:#1f497d">${ind.target}</td>${cells}</tr>`;
+  }).join('');
+  setTimeout(()=>document.querySelectorAll('#kh-actual-body .ci').forEach(el=>setupPaste(el)),0);
+}
+function renderKHScore(){
+  ensureSizes();const cl=S.colLabels;
+  document.getElementById('kh-score-head').innerHTML=`${eth(cl.khScoreName,'S.colLabels.khScoreName=this.querySelector("input").value',140)}${eth(cl.khScoreMax,'S.colLabels.khScoreMax=this.querySelector("input").value',55)}${S.groups.map(g=>`<th>${esc(g.name)}</th>`).join('')}`;
+}
+function calcKH(){
+  ensureSizes();const cl=S.colLabels;
+  const autoScores=S.indicators.map((ind,i)=>S.groups.map((_,j)=>calcScore(ind,S.khActual[i]?.[j]??'',j)));
+  // Use manual overrides if set
+  const scores=S.indicators.map((ind,i)=>S.groups.map((_,j)=>{
+    const key=`${i}_${j}`;
+    if(S.khManualOverride && S.khManualOverride[key]!==undefined) return parseFloat(S.khManualOverride[key])||0;
+    return autoScores[i][j];
+  }));
+  document.getElementById('kh-score-body').innerHTML=S.indicators.map((ind,i)=>{const cells=S.groups.map((_,j)=>{
+    const sc=scores[i][j],mx=parseFloat(ind.max)||0,pr=mx>0?sc/mx:0;
+    const isManual=S.khManualOverride&&S.khManualOverride[`${i}_${j}`]!==undefined;
+    const bg=isManual?'var(--yl)':'';
+    const bdr=isManual?'border:2px solid #ffc000;':'';
+    return`<td class="ed" style="color:${pr>=1?'#276221':pr>0?'#c55a11':'#c00'};font-weight:700;${bg?'background:'+bg+';':''}${bdr}"><input class="ci" value="${sc.toFixed(2)}" oninput="S.khManualOverride['${i}_${j}']=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td>`;
+  }).join('');return`<tr><td class="lb">${esc(ind.name)}</td><td style="text-align:center;background:var(--gn);font-weight:700;color:#276221">${ind.max}</td>${cells}</tr>`;}).join('');
+  const gT=S.groups.map((_,j)=>S.indicators.reduce((s,_,i)=>s+scores[i][j],0)),mT=S.indicators.reduce((s,ind)=>s+parseFloat(ind.max||0),0);
+  document.getElementById('kh-score-foot').innerHTML=`<tr>${elb(cl.khTotal,'S.colLabels.khTotal=this.querySelector("input").value')}<td class="tt">${mT.toFixed(1)}</td>${gT.map(t=>`<td class="tt">${t.toFixed(2)}</td>`).join('')}</tr><tr>${elb(cl.khRate,'S.colLabels.khRate=this.querySelector("input").value')}<td style="background:var(--blu);text-align:center">100%</td>${gT.map(t=>`<td style="background:var(--blu);font-weight:700;color:#1f497d">${mT>0?pct(t/mT):'—'}</td>`).join('')}</tr>`;
+  window._groupTotals=gT;window._maxTotal=mT;window._khScores=scores;return{groupTotals:gT,maxTotal:mT};
+}
+function renderGroupBonus(gBonus,residual){
+  gBonus=gBonus||window._gBonus||[];residual=residual!==undefined?residual:window._residual||0;const cl=S.colLabels;
+  document.getElementById('group-bonus-head').innerHTML=`${eth(cl.gbItem,'S.colLabels.gbItem=this.querySelector("input").value',160)}${S.groups.map(g=>`<th>${esc(g.name)}</th>`).join('')}<th class="tl">${esc(cl.gbTotal)}</th>`;
+  const rows=[
+    {label:cl.gbRatio,vals:gBonus.map(b=>pct(b.ratio)),cls:''},
+    {label:cl.gbBase,vals:gBonus.map(b=>fmt(b.base)),cls:'cp'},
+    {label:cl.gbAssessed,vals:gBonus.map(b=>fmt(b.assessed)),cls:'cp'},
+    {label:cl.gbDeduct,vals:gBonus.map(b=>fmt(b.deduction)),cls:''},
+    {label:cl.gbScore,vals:gBonus.map(b=>b.khScore.toFixed(2)),cls:''},
+    {label:cl.gbRate,vals:gBonus.map(b=>pct(b.khRatio)),cls:''},
+    {label:cl.gbScoreShare,vals:gBonus.map(b=>pct(b.scoreShare)),cls:''},
+    {label:cl.gbRedistribute,vals:gBonus.map(b=>fmt(b.redistrib)),cls:'cp'},
+    {label:cl.gbWork,vals:gBonus.map(b=>fmt(b.work)),cls:''},
+    {label:cl.gbFinal,vals:gBonus.map(b=>fmt(b.final)),cls:'tt'}
+  ];
+  const totals={base:gBonus.reduce((s,b)=>s+b.base,0),assessed:gBonus.reduce((s,b)=>s+b.assessed,0),deduction:gBonus.reduce((s,b)=>s+b.deduction,0),redistrib:gBonus.reduce((s,b)=>s+b.redistrib,0),work:gBonus.reduce((s,b)=>s+b.work,0),final:gBonus.reduce((s,b)=>s+b.final,0)};
+  document.getElementById('group-bonus-body').innerHTML=rows.map(({label,vals,cls})=>{let sc='';if(label===cl.gbBase)sc=`<td class="${cls}">${fmt(totals.base)}</td>`;else if(label===cl.gbAssessed)sc=`<td class="${cls}">${fmt(totals.assessed)}</td>`;else if(label===cl.gbDeduct)sc=`<td>${fmt(totals.deduction)}</td>`;else if(label===cl.gbRedistribute)sc=`<td class="${cls}">${fmt(totals.redistrib)}</td>`;else if(label===cl.gbWork)sc=`<td class="${cls}">${fmt(totals.work)}</td>`;else if(label===cl.gbFinal)sc=`<td class="tt">${fmt(totals.final)}</td>`;else sc='<td></td>';return`<tr><td class="lb">${esc(label)}</td>${vals.map(v=>`<td class="${cls}">${v}</td>`).join('')}${sc}</tr>`;}).join('');
+}
+function getMemberWorkVal(m){if(!m.workPersonal)return 0;let s=0;S.workItems.forEach((wi,idx)=>{if(!wi.toGroup)s+=(m.workPersonal[idx]||0);});return s;}
+function setMemberWorkVal(i,v){const idx=S.workItems.findIndex(w=>!w.toGroup);if(idx>=0&&S.members[i].workPersonal)S.members[i].workPersonal[idx]=parseFloat(v)||0;}
+function renderMembers(){
+  const cl=S.colLabels,wLen=S.workItems.length;
+  document.getElementById('members-head').innerHTML=`${eth(cl.memName,'S.colLabels.memName=this.querySelector("input").value',70)}${eth(cl.memGroup,'S.colLabels.memGroup=this.querySelector("input").value',110)}${eth(cl.memCoeff,'S.colLabels.memCoeff=this.querySelector("input").value',65)}${eth(cl.memFixed,'S.colLabels.memFixed=this.querySelector("input").value',80)}${eth(cl.memWork,'S.colLabels.memWork=this.querySelector("input").value',100)}${eth(cl.memShare,'S.colLabels.memShare=this.querySelector("input").value',100)}${eth(cl.memFrom,'S.colLabels.memFrom=this.querySelector("input").value',110)}${eth(cl.memFinal,'S.colLabels.memFinal=this.querySelector("input").value',110)}<th style="width:34px">删</th>`;
+  document.getElementById('members-body').innerHTML=S.members.map((m,i)=>{const gi=m.groupIdx,gb=window._gBonus?.[gi]||{},gtc=S.members.filter(x=>x.groupIdx===gi).reduce((s,x)=>s+Number(x.coeff||0),0),myR=(gtc>0&&m.coeff>0)?m.coeff/gtc:0,fg=(gb.final||0)*myR;let pwb=0;if(m.workPersonal)for(let wi=0;wi<wLen;wi++)if(!S.workItems[wi].toGroup)pwb+=(m.workPersonal[wi]||0)*(S.workItems[wi].rate||0);const total=fg+Number(m.fixedBonus||0)+pwb;return`<tr><td class="ed"><input class="ci lf" value="${esc(m.name)}" oninput="S.members[${i}].name=this.value" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><select class="ci" onchange="S.members[${i}].groupIdx=parseInt(this.value);recalcAndRender()">${S.groups.map((g,gi)=>`<option value="${gi}"${m.groupIdx===gi?' selected':''}>${esc(g.name)}</option>`).join('')}</select></td><td class="ed"><input class="ci num-field" value="${m.coeff}" oninput="validateInline(this)" onblur="S.members[${i}].coeff=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci num-field" value="${m.fixedBonus||0}" oninput="validateInline(this)" onblur="S.members[${i}].fixedBonus=parseFloat(this.value)||0;recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="ed"><input class="ci" value="${getMemberWorkVal(m)}" oninput="setMemberWorkVal(${i},this.value)" onblur="recalcAndRender()" onkeydown="if(event.key==='Enter')this.blur()"/></td><td class="cp">${pct(myR)}</td><td class="cp">${fmt(fg)}</td><td class="tt" style="font-size:13px;font-weight:800">${fmt(total)}</td><td><button class="db" onclick="delMember(${i})">✕</button></td></tr>`;}).join('');
+  let at=0;S.members.forEach(m=>{const gi=m.groupIdx,gb=window._gBonus?.[gi]||{},gtc=S.members.filter(x=>x.groupIdx===gi).reduce((a,x)=>a+Number(x.coeff||0),0),myR=(gtc>0&&m.coeff>0)?m.coeff/gtc:0;let pwb=0;if(m.workPersonal)for(let wi=0;wi<wLen;wi++)if(!S.workItems[wi].toGroup)pwb+=(m.workPersonal[wi]||0)*(S.workItems[wi].rate||0);at+=(gb.final||0)*myR+Number(m.fixedBonus||0)+pwb;});
+  document.getElementById('members-foot').innerHTML=`<tr>${elb(cl.memTotal,'S.colLabels.memTotal=this.querySelector("input").value',7)}<td class="tt" id="members-total">${fmt(at)}</td><td></td></tr>`;
+  setTimeout(()=>document.querySelectorAll('#members-body .ci').forEach(el=>setupPaste(el)),0);
+}
+// ===== RECALC (CORE LOGIC CHANGE) =====
+function recalcAndRender(){
+  const _tp=parseFloat(document.getElementById('totalPool')?.value);S.totalPool=Number.isFinite(_tp)?_tp:0;
+  const dt=S.deducts.reduce((s,d)=>s+Number(d.amount),0),pool=Math.max(0,S.totalPool-dt);
+  // §1 info
+  setText('deductTotal',fmt(dt));setText('deductTotalCell',fmt(dt));setText('poolAfterDeduct',fmt(pool));
+  // Work bonus: group-level + personal direct rewards are both reserved before base allocation
+  const wd=calcWorkData(),gwb=wd.groupWork,twb=wd.groupWorkTotal;
+  window._groupWorkBonus=gwb;
+  // Residual = pool - all work bonuses reserved
+  const residual=Math.max(0,pool-wd.total);
+  window._residual=residual;
+  setText('workTotalSum',fmt(wd.total));
+  setText('residualPool',fmt(residual));
+  // §2 income
+  const ti=S.groups.reduce((s,g)=>s+Number(g.income),0);
+  setText('incomeTotal',fmt(ti));setText('income-total-amt',fmt(ti));setText('income-total-bonus',fmt(residual));
+  document.querySelectorAll('#income-body tr').forEach((tr,i)=>{if(!S.groups[i])return;const g=S.groups[i],r=ti>0?g.income/ti:0,cells=tr.querySelectorAll('td');if(cells[2]){cells[2].textContent=ti?pct(r):'-';cells[2].className='cp';}if(cells[3]){cells[3].textContent=fmt(residual*r);cells[3].className='cp';}});
+  // §3 workload totals
+  document.querySelectorAll('#workload-body tr').forEach((tr,wiIdx)=>{if(!S.workItems[wiIdx])return;const wi=S.workItems[wiIdx],total=wi.data.reduce((s,v)=>s+Number(v),0)*wi.rate;const mc=tr.querySelector('td.mn');if(mc)mc.textContent=fmt(total);});
+  // Update §3 foot (subtotal + residual rows)
+  const footEl=document.getElementById('workload-foot');
+  if(footEl){
+    const rows=footEl.querySelectorAll('tr');
+    if(rows[0]){
+      const tds=rows[0].querySelectorAll('td');
+      for(let j=0;j<S.groups.length;j++){if(tds[j+3])tds[j+3].textContent=fmt(gwb[j]);}
+      if(tds[S.groups.length+3])tds[S.groups.length+3].textContent=fmt(twb);
+    }
+    if(rows[1]){
+      const tds=rows[1].querySelectorAll('td');
+      if(tds[S.groups.length+3])tds[S.groups.length+3].textContent=fmt(wd.directPersonal);
+    }
+    if(rows[2]){
+      const tds=rows[2].querySelectorAll('td');
+      if(tds[S.groups.length+3])tds[S.groups.length+3].textContent=fmt(residual);
+    }
+  }
+  // §4 indicator max total
+  setText('ind-max-total',S.indicators.reduce((s,ind)=>s+parseFloat(ind.max||0),0).toFixed(1));
+  // §5b scores
+  const{groupTotals,maxTotal:mt}=calcKH();
+  // §6 group bonus: match original Excel logic. Deducted assessment money is redistributed by score share, not left undistributed.
+  const scoreSum=groupTotals.reduce((a,b)=>a+b,0);
+  const preliminary=S.groups.map((g,j)=>{
+    const r=ti>0?g.income/ti:0;
+    const base=residual*r;
+    const khR=mt>0?groupTotals[j]/mt:1;
+    const assessed=base*khR;
+    const deduction=Math.max(0,base-assessed);
+    return {ratio:r,base,khRatio:khR,assessed,deduction,khScore:groupTotals[j]};
+  });
+  const totalDeduct=preliminary.reduce((s,b)=>s+b.deduction,0);
+  const gBonus=preliminary.map((b,j)=>{
+    const scoreShare=scoreSum>0?b.khScore/scoreSum:b.ratio;
+    const redistrib=totalDeduct*scoreShare;
+    const work=gwb[j]||0;
+    const fin=b.assessed+redistrib+work;
+    return {...b,scoreShare,redistrib,work,final:fin};
+  });
+  window._gBonus=gBonus;renderGroupBonus(gBonus,residual);renderMembers();runValidation();
+}
+function calcScore(ind,actual,groupIdx){const logic=CALC_LOGICS[ind.calcType];if(logic&&logic.fn)return logic.fn(ind,actual,groupIdx);const a=parseFloat(actual);if(isNaN(a))return 0;return Math.min(parseFloat(ind.max)||0,Math.max(0,a));}
+// ===== TOGGLE manual score =====
+function toggleManualScore(){
+  // Clear all manual overrides to revert to auto
+  S.khManualOverride={};
+  recalcAndRender();
+  toast('✅ 已切换为自动计算模式（可直接编辑§5b分数来覆盖）');
+}
+// ===== ADD/DEL =====
+function addGroup(){S.groups.push({name:'新组',income:0});S.workItems.forEach(wi=>wi.data.push(0));S.khActual.forEach(r=>r.push(''));S.members.forEach(m=>{if(m.workPersonal)m.workPersonal.push(0);});renderAll();recalcAndRender();}
+function delGroup(i){if(S.groups.length<=1){toast('至少保留1个组');return;}S.groups.splice(i,1);S.workItems.forEach(wi=>wi.data.splice(i,1));S.khActual.forEach(r=>r.splice(i,1));S.members.forEach(m=>{if(m.groupIdx===i)m.groupIdx=0;else if(m.groupIdx>i)m.groupIdx--;});renderAll();recalcAndRender();}
+function addDeduct(){S.deducts.push({label:'新支出项',amount:0});renderDeducts();recalcAndRender();}
+function delDeduct(i){S.deducts.splice(i,1);renderDeducts();recalcAndRender();}
+function addWorkItem(){S.workItems.push({name:'新项目',unit:'次',rate:0,toGroup:true,data:new Array(S.groups.length).fill(0)});S.members.forEach(m=>{if(m.workPersonal)m.workPersonal.push(0);});renderAll();recalcAndRender();}
+function delWorkItem(i){if(S.workItems.length<=1){toast('至少保留1个项目');return;}S.workItems.splice(i,1);S.members.forEach(m=>{if(m.workPersonal)m.workPersonal.splice(i,1);});renderAll();recalcAndRender();}
+function addIndicator(){S.indicators.push({name:'新指标',max:1,target:1,rule:'请填写',calcType:S.calcTypes[0]?.key||'manual',perUnit:0});S.khActual.push(new Array(S.groups.length).fill(''));renderAll();recalcAndRender();}
+function delIndicator(i){if(S.indicators.length<=1){toast('至少保留1项指标');return;}S.indicators.splice(i,1);S.khActual.splice(i,1);renderAll();recalcAndRender();}
+function addMember(){S.members.push({name:'新医生',groupIdx:0,coeff:1.0,fixedBonus:0,workPersonal:new Array(S.workItems.length).fill(0)});renderAll();recalcAndRender();}
+function delMember(i){S.members.splice(i,1);renderAll();recalcAndRender();}
+// ===== Calc Type Editor =====
+function openCalcTypeEditor(){renderCalcTypeEditor();document.getElementById('ctModalBg').classList.add('open');}
+function closeCalcTypeEditor(){document.getElementById('ctModalBg').classList.remove('open');const noteText='📌 '+S.calcTypes.map(ct=>ct.label.replace(/（.*?）/,'')+'：'+ct.desc).join('；');document.getElementById('note4').innerText=noteText;S.notes.section4=noteText;renderIndicators();recalcAndRender();}
+function renderCalcTypeEditor(){document.getElementById('ctEditorRows').innerHTML=S.calcTypes.map((ct,i)=>`<div class="ct-row"><div style="color:#888;font-weight:700">${i+1}</div><div><input value="${esc(ct.label)}" oninput="S.calcTypes[${i}].label=this.value" style="width:100%" placeholder="显示名称"/></div><div><input value="${esc(ct.desc)}" oninput="S.calcTypes[${i}].desc=this.value" style="width:100%" placeholder="说明描述"/></div><div><select style="width:100%" onchange="S.calcTypes[${i}].key=this.value">${Object.entries(CALC_LOGICS).map(([k,v])=>`<option value="${k}"${ct.key===k?' selected':''}>${k}（${v.desc}）</option>`).join('')}</select></div><div><button class="db" onclick="delCalcType(${i})">✕</button></div></div>`).join('');}
+function addCalcType(){S.calcTypes.push({key:'manual',label:'新计算方式',desc:'请填写描述'});renderCalcTypeEditor();}
+function delCalcType(i){if(S.calcTypes.length<=1){toast('至少保留1种计算方式');return;}S.calcTypes.splice(i,1);S.indicators.forEach(ind=>{if(!S.calcTypes.find(ct=>ct.key===ind.calcType))ind.calcType=S.calcTypes[0]?.key||'manual';});renderCalcTypeEditor();}
+// ===== Formula Editor =====
+function openFormulaEditor(){renderFormulaEditor();document.getElementById('fModalBg').classList.add('open');}
+function closeFormulaEditor(){document.getElementById('fModalBg').classList.remove('open');// update rules from perUnit
+  S.indicators.forEach((ind,i)=>{if(ind.calcType==='highBetter')ind.rule=`≥目标满分；每下降1%扣${ind.perUnit||0}分`;else if(ind.calcType==='lowBetter')ind.rule=`≤目标满分；每上升1扣${ind.perUnit||0}分`;else if(ind.calcType==='lowBetterPct')ind.rule=`≤目标满分；每增长1%扣${ind.perUnit||0}分`;});
+  renderIndicators();recalcAndRender();toast('🔧 公式参数已更新');}
+function renderFormulaEditor(){
+  const ctLk={};S.calcTypes.forEach(ct=>ctLk[ct.key]=ct.label);
+  const deductTypes={'highBetter':'百分比','lowBetter':'差值','lowBetterPct':'百分比','highThreshold':'达标','lowThreshold':'达标','ratio':'比例','manual':'手动'};
+  document.getElementById('formulaEditorRows').innerHTML=S.indicators.map((ind,i)=>`<div class="formula-row">
+    <div><input value="${esc(ind.name)}" oninput="S.indicators[${i}].name=this.value" style="font-weight:700"/></div>
+    <div><input type="number" step="0.1" value="${ind.max}" oninput="S.indicators[${i}].max=parseFloat(this.value)||0"/></div>
+    <div><input type="number" step="0.01" value="${ind.target}" oninput="S.indicators[${i}].target=parseFloat(this.value)||0"/></div>
+    <div><input type="number" step="0.01" value="${ind.perUnit||0}" oninput="S.indicators[${i}].perUnit=parseFloat(this.value)||0" title="每单位扣分系数，如每下降1%扣0.2分则填0.2"/></div>
+    <div><select onchange="S.indicators[${i}].calcType=this.value;renderFormulaEditor()">${S.calcTypes.map(ct=>`<option value="${ct.key}"${ind.calcType===ct.key?' selected':''}>${esc(ct.label)}</option>`).join('')}</select></div>
+    <div style="font-size:10px;color:#666;text-align:center">${deductTypes[ind.calcType]||'—'}</div>
+    <div></div>
+  </div>`).join('');
+}
+// ===== SAVE/LOAD =====
+function collectMeta(){S.month=document.getElementById('sheetMonth').value;S.maker=document.getElementById('maker').value;S.approver=document.getElementById('approver').value;S.signDate=document.getElementById('signDate').value;const _tp2=parseFloat(document.getElementById('totalPool').value);S.totalPool=Number.isFinite(_tp2)?_tp2:0;S.notes.subtitle=document.getElementById('sheetSubtitle').value;S.notes.section4=document.getElementById('note4').innerText;S.notes.section7=document.getElementById('note7').innerText;S.notes.footer=document.getElementById('footerText').innerText;['sec1Title','sec1bTitle','sec2Title','sec3Title','sec4Title','sec5Title','sec5bTitle','sec6Title','sec7Title'].forEach((id,i)=>{const el=document.getElementById(id);if(el)S.secTitles[i]=el.value;});}
+function saveData(){collectMeta();localStorage.setItem('bonusTableZeroV1',JSON.stringify(S));toast('✅ 数据已保存');}
+function loadData(){const d=localStorage.getItem('bonusTableZeroV1');if(!d){toast('未找到保存数据');return;}S=JSON.parse(d);ensureSizes();applyMeta();renderAll();recalcAndRender();toast('📂 已读取保存数据');}
+// ===== RESET TO ZERO =====
+function resetToZero(){
+  if(!confirm('⚠️ 确定要将所有数值清零？当前数据将自动备份。'))return;
+  // Backup first
+  collectMeta();
+  const backup=JSON.stringify(S);
+  localStorage.setItem('bonusTableAnonX5_backup',backup);
+  // Download backup file
+  const blob=new Blob([backup],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`奖金分配表_备份_${S.month||'data'}_${new Date().toISOString().slice(0,10)}.json`;a.click();
+  // Reset all numbers to 0
+  S.totalPool=0;
+  S.deducts.forEach(d=>d.amount=0);
+  S.groups.forEach(g=>g.income=0);
+  S.workItems.forEach(wi=>{wi.rate=0;wi.data=wi.data.map(()=>0);});
+  S.indicators.forEach(ind=>{ind.max=0;ind.target=0;ind.perUnit=0;});
+  S.khActual=S.khActual.map(r=>r.map(()=>''));
+  S.khManualOverride={};
+  S.members.forEach(m=>{m.coeff=0;m.fixedBonus=0;m.workPersonal=m.workPersonal.map(()=>0);});
+  applyMeta();renderAll();recalcAndRender();
+  toast('↺ 已清零所有数值，备份文件已下载');
+}
+// ===== BACKUP / RESTORE =====
+function backupData(){collectMeta();const json=JSON.stringify(S,null,2);const blob=new Blob([json],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`奖金分配表_备份_${S.month||'data'}_${new Date().toISOString().slice(0,10)}.json`;a.click();toast('💾 备份文件已下载');}
+function restoreBackup(){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=function(e){const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=function(ev){try{S=JSON.parse(ev.target.result);ensureSizes();applyMeta();renderAll();recalcAndRender();toast('📂 已还原备份数据');}catch(err){toast('❌ 文件格式错误');}};reader.readAsText(f);};inp.click();}
+// ===== IMPORT EXCEL =====
+function openImportExcel(){document.getElementById('importOverlay').classList.add('open');}
+function closeImportExcel(){document.getElementById('importOverlay').classList.remove('open');}
+async function doImportExcel(event){
+  const file=event.target.files[0];if(!file)return;
+  try{
+    if(typeof ExcelJS==='undefined'){toast('⚠️ Excel库未加载');return;}
+    const ab=await file.arrayBuffer();
+    const wb=new ExcelJS.Workbook();
+    await wb.xlsx.load(ab);
+    const ws=wb.getWorksheet('综合总表') || wb.worksheets[0];
+    if(!ws){toast('❌ 未找到工作表');return;}
+    const vOf=(cell)=>{
+      if(!cell)return '';
+      const v=cell.value;
+      if(v===null||v===undefined)return '';
+      if(typeof v==='object'){
+        if(v.result!==undefined&&v.result!==null)return v.result;
+        if(v.text!==undefined)return v.text;
+        if(v.richText)return v.richText.map(x=>x.text||'').join('');
+        if(v.formula||v.sharedFormula)return '';
+      }
+      return v;
+    };
+    const num=(x)=>{const n=parseFloat(String(x??'').replace(/,/g,'').replace(/%/g,''));return Number.isFinite(n)?n:0;};
+    const str=(x)=>String(x??'').trim();
+    const get=(r,c)=>vOf(ws.getCell(r,c));
+    const readMeta=()=>{
+      const mws=wb.getWorksheet('__BONUS_MAP');
+      if(!mws)return null;
+      const flag=str(vOf(mws.getCell('A1')));
+      if(flag!=='BONUS_EXPORT_V3')return null;
+      try{return JSON.parse(str(vOf(mws.getCell('A2'))));}catch(e){return null;}
+    };
+    const findRow=(needle,start=1)=>{
+      for(let r=start;r<=ws.rowCount;r++){
+        const row=ws.getRow(r);let hit=false;
+        row.eachCell({includeEmpty:false},cell=>{if(str(vOf(cell)).includes(needle))hit=true;});
+        if(hit)return r;
+      }
+      return 0;
+    };
+    const findLabelRow=(label,start=1,col=1)=>{
+      for(let r=start;r<=ws.rowCount;r++){if(str(get(r,col))===label)return r;}
+      return 0;
+    };
+    const meta=readMeta();
+    let next={...S};
+    if(meta&&meta.rows){
+      const R=meta.rows;
+      next.month=str(get(1,1)).replace(' 奖金分配表','')||next.month;
+      next.totalPool=num(get(R.totalPool,2));
+      next.deducts=[];
+      for(let i=0;i<meta.nd;i++)next.deducts.push({label:str(get(R.deductStart+i,1))||`项目${i+1}`,amount:num(get(R.deductStart+i,2))});
+      next.groups=[];
+      for(let j=0;j<meta.ng;j++)next.groups.push({name:str(get(R.groupStart+j,1))||String.fromCharCode(65+j)+'组',income:num(get(R.groupStart+j,2))});
+      next.workItems=[];
+      for(let i=0;i<meta.nw;i++){
+        const data=[];for(let j=0;j<meta.ng;j++)data.push(num(get(R.workStart+i,4+j)));
+        next.workItems.push({name:str(get(R.workStart+i,1))||`项目${i+1}`,unit:str(get(R.workStart+i,2))||'次',rate:num(get(R.workStart+i,3)),toGroup:!!(meta.workToGroup||[])[i],data});
+      }
+      next.indicators=[];
+      for(let i=0;i<meta.ni;i++){
+        const calcType=(meta.indicatorCalcTypes||[])[i]||'manual';
+        next.indicators.push({name:str(get(R.indicatorStart+i,1))||`项目${i+1}`,max:num(get(R.indicatorStart+i,2)),target:num(get(R.indicatorStart+i,3)),rule:str(get(R.indicatorStart+i,4))||'按规则计算',calcType,perUnit:num(get(R.indicatorStart+i,6))});
+      }
+      next.khActual=[];
+      for(let i=0;i<meta.ni;i++){const row=[];for(let j=0;j<meta.ng;j++)row.push(get(R.khActualStart+i,4+j));next.khActual.push(row);}
+      const gMap={};next.groups.forEach((g,i)=>gMap[g.name]=i);
+      next.members=[];
+      const firstDirect=Math.max(0,(next.workItems||[]).findIndex(w=>!w.toGroup));
+      for(let i=0;i<meta.nm;i++){
+        const gname=str(get(R.memberStart+i,2));
+        const wp=new Array(next.workItems.length).fill(0);if(firstDirect>=0)wp[firstDirect]=num(get(R.memberStart+i,5));
+        next.members.push({name:str(get(R.memberStart+i,1))||`${i+1}号`,groupIdx:gMap[gname]??0,coeff:num(get(R.memberStart+i,3)),fixedBonus:num(get(R.memberStart+i,4)),workPersonal:wp});
+      }
+    }else{
+      // Fallback: import from the visible layout when the hidden map is absent.
+      const rDeductSec=findRow('固定支出明细'), rGroupSec=findRow('各组住院纯收入'), rWorkSec=findRow('工作量奖励统计'), rIndSec=findRow('考核指标设置'), rActualSec=findRow('各组考核实际值'), rMemSec=findRow('个人奖金核算明细');
+      if(!rGroupSec||!rWorkSec||!rIndSec||!rActualSec||!rMemSec)throw new Error('不是本软件导出的标准Excel，无法识别表格结构');
+      next.month=str(get(1,1)).replace(' 奖金分配表','')||next.month;
+      const totalPoolRow=findLabelRow(next.colLabels.totalPool||'可分配总奖金（元）',1,1);if(totalPoolRow)next.totalPool=num(get(totalPoolRow,2));
+      const deductStart=rDeductSec+2;const deductTotalRow=findLabelRow(next.colLabels.deductTotal2||'合计支出',deductStart,1);
+      next.deducts=[];for(let r=deductStart;r<(deductTotalRow||deductStart);r++)if(str(get(r,1))!=='')next.deducts.push({label:str(get(r,1)),amount:num(get(r,2))});
+      const groupStart=rGroupSec+2;const groupTotalRow=findLabelRow(next.colLabels.groupTotal||'合计',groupStart,1);
+      next.groups=[];for(let r=groupStart;r<(groupTotalRow||groupStart);r++)if(str(get(r,1))!=='')next.groups.push({name:str(get(r,1)),income:num(get(r,2))});
+      const ng=next.groups.length;
+      const workStart=rWorkSec+2;const workSubtotalRow=findLabelRow(next.colLabels.workSubtotal||'各组工作量奖励小计（元）',workStart,1);
+      next.workItems=[];for(let r=workStart;r<(workSubtotalRow||workStart);r++)if(str(get(r,1))!==''){
+        const idx=next.workItems.length;const data=[];for(let j=0;j<ng;j++)data.push(num(get(r,4+j)));
+        next.workItems.push({name:str(get(r,1)),unit:str(get(r,2))||'次',rate:num(get(r,3)),toGroup:idx<Math.max(0,(workSubtotalRow-workStart-1)),data});
+      }
+      const indStart=rIndSec+2;const indTotalRow=findLabelRow(next.colLabels.indMaxTotal||'满分合计',indStart,1);
+      next.indicators=[];for(let r=indStart;r<(indTotalRow||indStart);r++)if(str(get(r,1))!==''){
+        const label=str(get(r,5));let ct=(next.calcTypes||[]).find(c=>label===c.label)?.key;
+        if(!ct){ct=(next.calcTypes||[]).find(c=>label.includes(c.label.split('（')[0]))?.key||'manual';}
+        next.indicators.push({name:str(get(r,1)),max:num(get(r,2)),target:num(get(r,3)),rule:str(get(r,4))||'按规则计算',calcType:ct,perUnit:num(get(r,6))});
+      }
+      const ni=next.indicators.length;const actualStart=rActualSec+2;next.khActual=[];
+      for(let i=0;i<ni;i++){const row=[];for(let j=0;j<ng;j++)row.push(get(actualStart+i,4+j));next.khActual.push(row);}
+      const gMap={};next.groups.forEach((g,i)=>gMap[g.name]=i);
+      const memberStart=rMemSec+3;const memberTotalRow=findLabelRow(next.colLabels.memTotal||'合计发放',memberStart,1);
+      const firstDirect=Math.max(0,(next.workItems||[]).findIndex(w=>!w.toGroup));
+      next.members=[];for(let r=memberStart;r<(memberTotalRow||memberStart);r++)if(str(get(r,1))!==''){
+        const wp=new Array(next.workItems.length).fill(0);if(firstDirect>=0)wp[firstDirect]=num(get(r,5));
+        next.members.push({name:str(get(r,1)),groupIdx:gMap[str(get(r,2))]??0,coeff:num(get(r,3)),fixedBonus:num(get(r,4)),workPersonal:wp});
+      }
+    }
+    next.khManualOverride={};
+    S=next;ensureSizes();applyMeta();renderAll();recalcAndRender();saveData();closeImportExcel();
+    const inp=document.getElementById('importFile');if(inp)inp.value='';
+    toast('📥 已导入Excel输入数据，并按软件逻辑重新计算');
+  }catch(e){console.error(e);toast('❌ 导入失败：'+e.message);}
+}
+function exportHTML(){collectMeta();renderAll();recalcAndRender();const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;const blob=new Blob([html],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`奖金分配表_${S.month||'export'}.html`;a.click();toast('📄 已导出HTML文件');}
+// ===== EXPORT EXCEL (彩色+公式版) =====
+async function exportExcel(){
+  collectMeta();
+  if(typeof ExcelJS==='undefined'){toast('⚠️ Excel库未加载，请刷新页面重试');return;}
+  try{
+    const wb=new ExcelJS.Workbook();wb.creator='奖金分配表';wb.created=new Date();wb.modified=new Date();wb.calcProperties.fullCalcOnLoad=true;
+    const ws=wb.addWorksheet('综合总表',{views:[{state:'frozen',ySplit:2}]});
+    const ng=S.groups.length,nd=S.deducts.length,ni=S.indicators.length,nw=S.workItems.length,nm=S.members.length;
+    const mc=Math.max(ng+5,9);
+    function cL(n){let s='';while(n>0){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
+    function A1(r,c){return cL(c)+r;}
+    function FF(formula,result){return{formula:String(formula).replace(/^=/,''),result:result??0};}
+    const thinB={style:'thin',color:{argb:'C8C8C8'}}, bdr={top:thinB,bottom:thinB,left:thinB,right:thinB}, medB={style:'medium',color:{argb:'1F497D'}}, goldBdr={style:'medium',color:{argb:'FFC000'}}, goldThick={top:goldBdr,bottom:goldBdr,left:goldBdr,right:goldBdr}, cyanBdr={style:'medium',color:{argb:'00695C'}};
+    const F={dkB:{type:'pattern',pattern:'solid',fgColor:{argb:'1F497D'}},dkB2:{type:'pattern',pattern:'solid',fgColor:{argb:'17375E'}},dkG:{type:'pattern',pattern:'solid',fgColor:{argb:'2D6E5B'}},ltB:{type:'pattern',pattern:'solid',fgColor:{argb:'DCE6F1'}},b2:{type:'pattern',pattern:'solid',fgColor:{argb:'B8CCE4'}},yl:{type:'pattern',pattern:'solid',fgColor:{argb:'FFFF99'}},ylD:{type:'pattern',pattern:'solid',fgColor:{argb:'FFFDE7'}},gn:{type:'pattern',pattern:'solid',fgColor:{argb:'E2EFDA'}},gd:{type:'pattern',pattern:'solid',fgColor:{argb:'FFF2CC'}},or:{type:'pattern',pattern:'solid',fgColor:{argb:'FCE4D6'}},cyan:{type:'pattern',pattern:'solid',fgColor:{argb:'D1F2EB'}},cyanD:{type:'pattern',pattern:'solid',fgColor:{argb:'A7D8DE'}},wh:{type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFF'}},gy:{type:'pattern',pattern:'solid',fgColor:{argb:'F5F5F5'}},gdBar:{type:'pattern',pattern:'solid',fgColor:{argb:'FFC000'}},red:{type:'pattern',pattern:'solid',fgColor:{argb:'FFC7CE'}}};
+    const MN='Microsoft YaHei';
+    const FN={title:{bold:true,color:{argb:'FFFFFF'},size:16,name:MN},sub:{color:{argb:'FFFFFF'},size:11,name:MN,italic:true},sec:{bold:true,color:{argb:'FFFFFF'},size:12,name:MN},head:{bold:true,color:{argb:'FFFFFF'},size:11,name:MN},lbl:{bold:true,color:{argb:'1F497D'},size:11,name:MN},n:{size:11,name:MN},b:{bold:true,size:11,name:MN},tot:{bold:true,color:{argb:'7A3B00'},size:11,name:MN},calc:{bold:true,color:{argb:'276221'},size:11,name:MN},big:{bold:true,color:{argb:'1F497D'},size:14,name:MN},bigO:{bold:true,color:{argb:'C55A11'},size:14,name:MN},bigG:{bold:true,color:{argb:'276221'},size:14,name:MN},bigC:{bold:true,color:{argb:'00695C'},size:14,name:MN},bad:{bold:true,color:{argb:'C00000'},size:11,name:MN},ntG:{size:10,name:MN,italic:true,color:{argb:'276221'}},ntY:{size:10,name:MN,italic:true,color:{argb:'7A3B00'}}};
+    const AC={horizontal:'center',vertical:'middle',wrapText:true}, AL={horizontal:'left',vertical:'middle',wrapText:true};
+    function sc(r,c,val,fill,font,align,nf,border){const cell=ws.getCell(r,c);cell.value=val;if(fill)cell.fill=fill;if(font)cell.font=font;if(align)cell.alignment=align;if(nf)cell.numFmt=nf;cell.border=border||bdr;return cell;}
+    function fillR(r,c1,c2,fill,border){for(let c=c1;c<=c2;c++){const cell=ws.getCell(r,c);if(fill)cell.fill=fill;cell.border=border||bdr;}}
+    function secH(r,text,fill,font,border){ws.mergeCells(r,1,r,mc);sc(r,1,text,fill||F.dkB,font||FN.sec,AL,null,border||{top:medB,bottom:thinB,left:thinB,right:thinB});fillR(r,2,mc,fill||F.dkB,border||{top:medB,bottom:thinB,left:thinB,right:thinB});}
+    function gapR(r){fillR(r,1,mc,F.gy,{top:thinB,bottom:thinB});ws.getRow(r).height=8;}
+    const dt=S.deducts.reduce((s,d)=>s+Number(d.amount),0), pool=Math.max(0,(S.totalPool||0)-dt), ti=S.groups.reduce((s,g)=>s+Number(g.income),0), wd=calcWorkData(), residual=Math.max(0,pool-wd.total), scores=S.indicators.map((ind,i)=>S.groups.map((_,j)=>calcScore(ind,S.khActual[i]?.[j]??'',j))), gT=S.groups.map((_,j)=>S.indicators.reduce((s,_,i)=>s+scores[i][j],0)), mT=S.indicators.reduce((s,ind)=>s+parseFloat(ind.max||0),0), scoreSum=gT.reduce((a,b)=>a+b,0);
+    const K={}, pendingScore=[];let r=1;
+    ws.mergeCells(r,1,r,mc);sc(r,1,`${S.month||''} 奖金分配表`,F.dkB,FN.title,AC,null,goldThick);fillR(r,2,mc,F.dkB,goldThick);r++;
+    ws.mergeCells(r,1,r,mc);sc(r,1,S.notes.subtitle||'',F.dkB,FN.sub,AC);fillR(r,2,mc,F.dkB);r++;
+    gapR(r);r++;
+    secH(r,S.secTitles[0]);r++;
+    K.totalPool=r;sc(r,1,L('totalPool'),F.ltB,FN.lbl,AL);sc(r,2,S.totalPool,F.yl,FN.big,AC,'#,##0.00');sc(r,4,L('deductTotal'),F.ltB,FN.lbl,AL);K.deductInfoCell={row:r,col:5};sc(r,5,FF('0',dt),F.or,FN.bigO,AC,'#,##0.00');r++;
+    K.poolAfter=r;sc(r,1,L('poolAfter'),F.ltB,FN.lbl,AL);K.poolAfterCell={row:r,col:2};sc(r,2,FF('0',pool),F.gn,FN.bigG,AC,'#,##0.00');sc(r,4,L('workTotalSum'),F.ltB,FN.lbl,AL);K.workTotalInfo={row:r,col:5};sc(r,5,FF('0',wd.total),F.or,FN.bigO,AC,'#,##0.00');r++;
+    K.residual=r;sc(r,1,L('residual'),F.ltB,FN.lbl,AL);K.residualCell={row:r,col:2};sc(r,2,FF('0',residual),F.cyan,FN.bigC,AC,'#,##0.00');sc(r,4,L('incomeTotal'),F.ltB,FN.lbl,AL);K.incomeInfoCell={row:r,col:5};sc(r,5,FF('0',ti),F.b2,FN.big,AC,'#,##0.00');r++;
+    gapR(r);r++;
+    secH(r,S.secTitles[1],F.dkG,FN.sec);r++;
+    sc(r,1,L('deductItem'),F.dkG,FN.head,AC);sc(r,2,L('deductAmt'),F.dkG,FN.head,AC);r++;
+    K.deductStart=r;S.deducts.forEach((d,i)=>{sc(r,1,d.label,F.yl,FN.n,AL);sc(r,2,d.amount,F.yl,FN.n,AC,'#,##0.00');r++;});K.deductEnd=r-1;K.deductTotal=r;sc(r,1,L('deductTotal2'),F.ltB,FN.lbl,AL);sc(r,2,FF(`SUM(B${K.deductStart}:B${K.deductEnd})`,dt),F.gd,FN.tot,AC,'#,##0.00');r++;
+    ws.getCell(K.deductInfoCell.row,K.deductInfoCell.col).value=FF(`B${K.deductTotal}`,dt);
+    ws.getCell(K.poolAfterCell.row,K.poolAfterCell.col).value=FF(`MAX(0,B${K.totalPool}-B${K.deductTotal})`,pool);
+    gapR(r);r++;
+    secH(r,S.secTitles[2]);r++;
+    sc(r,1,L('groupName'),F.dkB2,FN.head,AC);sc(r,2,L('groupIncome'),F.dkB2,FN.head,AC);sc(r,3,L('groupRatio'),F.dkB2,FN.head,AC);sc(r,4,L('groupBase'),F.dkB2,FN.head,AC);r++;
+    K.groupStart=r;S.groups.forEach((g,i)=>{sc(r,1,g.name,F.yl,FN.n,AL);sc(r,2,g.income,F.yl,FN.n,AC,'#,##0.00');sc(r,3,FF(`IF($B$${K.groupStart+ng}=0,0,B${r}/$B$${K.groupStart+ng})`,ti>0?g.income/ti:0),F.gn,FN.calc,AC,'0.0%');sc(r,4,FF(`$B$${K.residual}*C${r}`,residual*(ti>0?g.income/ti:0)),F.gn,FN.calc,AC,'#,##0.00');r++;});K.groupEnd=r-1;K.groupTotal=r;sc(r,1,L('groupTotal'),F.ltB,FN.lbl,AL);sc(r,2,FF(`SUM(B${K.groupStart}:B${K.groupEnd})`,ti),F.gd,FN.tot,AC,'#,##0.00');sc(r,3,FF('IF(B'+K.groupTotal+'=0,0,SUM(C'+K.groupStart+':C'+K.groupEnd+'))',ti>0?1:0),F.gd,FN.tot,AC,'0.0%');sc(r,4,FF(`SUM(D${K.groupStart}:D${K.groupEnd})`,residual),F.gd,FN.tot,AC,'#,##0.00');r++;
+    ws.getCell(K.incomeInfoCell.row,K.incomeInfoCell.col).value=FF(`B${K.groupTotal}`,ti);
+    gapR(r);r++;
+    secH(r,S.secTitles[3]);r++;
+    const gCW=4,totalWorkCol=gCW+ng;sc(r,1,L('workItem'),F.dkB2,FN.head,AC);sc(r,2,L('workUnit'),F.dkB2,FN.head,AC);sc(r,3,L('workRate'),F.dkB2,FN.head,AC);S.groups.forEach((g,j)=>sc(r,gCW+j,g.name,F.dkB2,FN.head,AC));sc(r,totalWorkCol,L('workTotal'),F.dkG,FN.head,AC);r++;
+    K.workStart=r;S.workItems.forEach((wi,i)=>{sc(r,1,wi.name,F.yl,FN.n,AL);sc(r,2,wi.unit,F.yl,FN.n,AC);sc(r,3,wi.rate,F.yl,FN.n,AC,'#,##0.00');S.groups.forEach((_,j)=>sc(r,gCW+j,wi.data[j]||0,F.yl,FN.n,AC,'#,##0.00'));sc(r,totalWorkCol,FF(`SUM(${A1(r,gCW)}:${A1(r,gCW+ng-1)})*$C$${r}`,wi.data.reduce((s,v)=>s+Number(v),0)*(wi.rate||0)),F.gn,FN.calc,AC,'#,##0.00');r++;});K.workEnd=r-1;K.workSubtotal=r;
+    sc(r,1,L('workSubtotal'),F.ltB,FN.lbl,AL);sc(r,2,'',F.wh);sc(r,3,'',F.wh);
+    S.groups.forEach((_,j)=>{const terms=[];S.workItems.forEach((wi,i)=>{if(wi.toGroup)terms.push(`${A1(K.workStart+i,gCW+j)}*$C$${K.workStart+i}`);});sc(r,gCW+j,FF(terms.length?terms.join('+'):'0',wd.groupWork[j]||0),F.gd,FN.tot,AC,'#,##0.00');});
+    sc(r,totalWorkCol,FF(`SUM(${A1(r,gCW)}:${A1(r,gCW+ng-1)})`,wd.groupWorkTotal),F.gd,FN.tot,AC,'#,##0.00');r++;
+    K.directPersonal=r;sc(r,1,'个人直发工作量奖励合计（元）',F.ltB,FN.lbl,AL);sc(r,2,'',F.wh);sc(r,3,'',F.wh);S.groups.forEach((_,j)=>sc(r,gCW+j,'',F.wh));sc(r,totalWorkCol,FF('0',wd.directPersonal),F.gd,FN.tot,AC,'#,##0.00');r++;
+    K.workResidual=r;sc(r,1,L('workResidual'),F.cyanD,FN.bigC,AL);sc(r,2,'',F.wh);sc(r,3,'',F.wh);S.groups.forEach((_,j)=>sc(r,gCW+j,'',F.wh));sc(r,totalWorkCol,FF(`$B$${K.residual}`,residual),F.cyan,FN.bigC,AC,'#,##0.00',{top:cyanBdr,bottom:cyanBdr,left:cyanBdr,right:cyanBdr});r++;
+    ws.getCell(K.workTotalInfo.row,K.workTotalInfo.col).value=FF(`${A1(K.workSubtotal,totalWorkCol)}+${A1(K.directPersonal,totalWorkCol)}`,wd.total);
+    ws.getCell(K.residual,K.residualCell.col).value=FF(`MAX(0,B${K.poolAfter}-E${K.poolAfter})`,residual);
+    gapR(r);r++;
+    secH(r,S.secTitles[4]);r++;
+    sc(r,1,L('indName'),F.dkB2,FN.head,AC);sc(r,2,L('indMax'),F.dkB2,FN.head,AC);sc(r,3,L('indTarget'),F.dkB2,FN.head,AC);sc(r,4,L('indRule'),F.dkB2,FN.head,AL);sc(r,5,L('indCalc'),F.dkB2,FN.head,AC);sc(r,6,L('indPerUnit'),F.dkB2,FN.head,AC);r++;
+    K.indicatorStart=r;const ctLk={};S.calcTypes.forEach(ct=>ctLk[ct.key]=ct.label);S.indicators.forEach((ind,i)=>{sc(r,1,ind.name,F.yl,FN.n,AL);sc(r,2,ind.max,F.yl,FN.n,AC,'0.00');sc(r,3,ind.target,F.yl,FN.n,AC,'0.00');sc(r,4,ind.rule,F.yl,FN.n,AL);sc(r,5,ctLk[ind.calcType]||ind.calcType,F.yl,FN.n,AC);sc(r,6,ind.perUnit||0,F.yl,FN.n,AC,'0.00');r++;});K.indicatorEnd=r-1;K.indicatorTotal=r;sc(r,1,L('indMaxTotal'),F.ltB,FN.lbl,AL);sc(r,2,FF(`SUM(B${K.indicatorStart}:B${K.indicatorEnd})`,mT),F.gd,FN.tot,AC,'0.00');fillR(r,3,6,F.wh);r++;
+    ws.mergeCells(r,1,r,mc);sc(r,1,S.notes.section4||'',F.gn,FN.ntG,AL);fillR(r,2,mc,F.gn);r++;
+    gapR(r);r++;
+    secH(r,S.secTitles[5]);r++;
+    const gCK=4;K.khActualHeader=r;sc(r,1,L('khName'),F.dkB2,FN.head,AC);sc(r,2,L('khMax'),F.dkB2,FN.head,AC);sc(r,3,L('khTarget'),F.dkB2,FN.head,AC);S.groups.forEach((g,j)=>sc(r,gCK+j,g.name,F.dkB2,FN.head,AC));r++;
+    K.khActualStart=r;S.indicators.forEach((ind,i)=>{sc(r,1,ind.name,F.ltB,FN.lbl,AL);sc(r,2,FF(`B${K.indicatorStart+i}`,ind.max),F.gn,FN.calc,AC,'0.00');sc(r,3,FF(`C${K.indicatorStart+i}`,ind.target),F.b2,FN.b,AC,'0.00');S.groups.forEach((_,j)=>sc(r,gCK+j,S.khActual[i]?.[j]??0,ind.calcType==='manual'?F.ylD:F.yl,FN.n,AC,'0.00',ind.calcType==='manual'?goldThick:bdr));r++;});K.khActualEnd=r-1;
+    gapR(r);r++;
+    secH(r,S.secTitles[6],F.dkB2);r++;
+    const gCS=3;K.khScoreHeader=r;sc(r,1,L('khScoreName'),F.dkB2,FN.head,AC);sc(r,2,L('khScoreMax'),F.dkB2,FN.head,AC);S.groups.forEach((g,j)=>sc(r,gCS+j,g.name,F.dkB2,FN.head,AC));r++;
+    K.khScoreStart=r;S.indicators.forEach((ind,i)=>{sc(r,1,ind.name,F.ltB,FN.lbl,AL);sc(r,2,FF(`B${K.indicatorStart+i}`,ind.max),F.gn,FN.calc,AC,'0.00');S.groups.forEach((_,j)=>{const cell=sc(r,gCS+j,FF('0',scores[i][j]||0),F.gn,FN.calc,AC,'0.00');pendingScore.push({cell,ind,i,j,row:r,col:gCS+j,actualRow:K.khActualStart+i,indRow:K.indicatorStart+i});});r++;});K.khScoreEnd=r-1;K.khTotal=r;
+    sc(r,1,L('khTotal'),F.ltB,FN.lbl,AL);sc(r,2,FF(`SUM(B${K.khScoreStart}:B${K.khScoreEnd})`,mT),F.gd,FN.tot,AC,'0.00');S.groups.forEach((_,j)=>sc(r,gCS+j,FF(`SUM(${A1(K.khScoreStart,gCS+j)}:${A1(K.khScoreEnd,gCS+j)})`,gT[j]||0),F.gd,FN.tot,AC,'0.00'));r++;
+    K.khRate=r;sc(r,1,L('khRate'),F.ltB,FN.lbl,AL);sc(r,2,1,F.b2,FN.b,AC,'0.0%');S.groups.forEach((_,j)=>sc(r,gCS+j,FF(`IF($B$${K.khTotal}=0,0,${A1(K.khTotal,gCS+j)}/$B$${K.khTotal})`,mT>0?(gT[j]/mT):0),F.b2,FN.b,AC,'0.0%'));r++;
+    gapR(r);r++;
+    secH(r,S.secTitles[7]);r++;
+    const gCG=2,totalGroupCol=gCG+ng;K.groupBonusHeader=r;sc(r,1,L('gbItem'),F.dkB2,FN.head,AC);S.groups.forEach((g,j)=>sc(r,gCG+j,g.name,F.dkB2,FN.head,AC));sc(r,totalGroupCol,L('gbTotal'),F.dkG,FN.head,AC);r++;
+    K.gbRatio=r;sc(r,1,L('gbRatio'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`${A1(K.groupStart+j,3)}`,ti>0?S.groups[j].income/ti:0),F.gn,FN.calc,AC,'0.0%'));sc(r,totalGroupCol,'',F.wh);r++;
+    K.gbBase=r;sc(r,1,L('gbBase'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`$B$${K.residual}*${A1(K.gbRatio,gCG+j)}`,residual*(ti>0?S.groups[j].income/ti:0)),F.gn,FN.calc,AC,'#,##0.00'));sc(r,totalGroupCol,FF(`SUM(${A1(r,gCG)}:${A1(r,gCG+ng-1)})`,residual),F.gd,FN.tot,AC,'#,##0.00');r++;
+    K.gbAssessed=r;sc(r,1,L('gbAssessed'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`0`,0),F.gn,FN.calc,AC,'#,##0.00')); // temporary
+    sc(r,totalGroupCol,FF(`SUM(${A1(r,gCG)}:${A1(r,gCG+ng-1)})`,0),F.gd,FN.tot,AC,'#,##0.00');r++;
+    K.gbDeduct=r;sc(r,1,L('gbDeduct'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF('0',0),F.or,FN.tot,AC,'#,##0.00'));sc(r,totalGroupCol,FF(`SUM(${A1(r,gCG)}:${A1(r,gCG+ng-1)})`,0),F.gd,FN.tot,AC,'#,##0.00');r++;
+    K.gbScore=r;sc(r,1,L('gbScore'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`${A1(K.khTotal,gCS+j)}`,gT[j]||0),F.gn,FN.calc,AC,'0.00'));sc(r,totalGroupCol,FF(`SUM(${A1(r,gCG)}:${A1(r,gCG+ng-1)})`,scoreSum),F.gd,FN.tot,AC,'0.00');r++;
+    K.gbRate=r;sc(r,1,L('gbRate'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`${A1(K.khRate,gCS+j)}`,mT>0?(gT[j]/mT):0),F.b2,FN.b,AC,'0.0%'));sc(r,totalGroupCol,'',F.wh);r++;
+    K.gbScoreShare=r;sc(r,1,L('gbScoreShare'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`IF($${cL(totalGroupCol)}$${K.gbScore}=0,${A1(K.gbRatio,gCG+j)},${A1(K.gbScore,gCG+j)}/$${cL(totalGroupCol)}$${K.gbScore})`,scoreSum>0?gT[j]/scoreSum:(ti>0?S.groups[j].income/ti:0)),F.b2,FN.b,AC,'0.0%'));sc(r,totalGroupCol,'',F.wh);r++;
+    K.gbRedistribute=r;sc(r,1,L('gbRedistribute'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`$${cL(totalGroupCol)}$${K.gbDeduct}*${A1(K.gbScoreShare,gCG+j)}`,0),F.gn,FN.calc,AC,'#,##0.00'));sc(r,totalGroupCol,FF(`SUM(${A1(r,gCG)}:${A1(r,gCG+ng-1)})`,0),F.gd,FN.tot,AC,'#,##0.00');r++;
+    K.gbWork=r;sc(r,1,L('gbWork'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`${A1(K.workSubtotal,gCW+j)}`,wd.groupWork[j]||0),F.gn,FN.calc,AC,'#,##0.00'));sc(r,totalGroupCol,FF(`SUM(${A1(r,gCG)}:${A1(r,gCG+ng-1)})`,wd.groupWorkTotal),F.gd,FN.tot,AC,'#,##0.00');r++;
+    K.gbFinal=r;sc(r,1,L('gbFinal'),F.ltB,FN.lbl,AL);S.groups.forEach((_,j)=>sc(r,gCG+j,FF(`${A1(K.gbAssessed,gCG+j)}+${A1(K.gbRedistribute,gCG+j)}+${A1(K.gbWork,gCG+j)}`,0),F.gd,FN.tot,AC,'#,##0.00'));sc(r,totalGroupCol,FF(`SUM(${A1(r,gCG)}:${A1(r,gCG+ng-1)})`,0),F.gdBar,FN.tot,AC,'#,##0.00');r++;
+    // Patch group assessment formulas after K.gbRate is known.
+    for(let j=0;j<ng;j++){ws.getCell(K.gbAssessed,gCG+j).value=FF(`${A1(K.gbBase,gCG+j)}*${A1(K.gbRate,gCG+j)}`,0);ws.getCell(K.gbDeduct,gCG+j).value=FF(`MAX(0,${A1(K.gbBase,gCG+j)}-${A1(K.gbAssessed,gCG+j)})`,0);}
+    ws.getCell(K.gbAssessed,totalGroupCol).value=FF(`SUM(${A1(K.gbAssessed,gCG)}:${A1(K.gbAssessed,gCG+ng-1)})`,0);ws.getCell(K.gbDeduct,totalGroupCol).value=FF(`SUM(${A1(K.gbDeduct,gCG)}:${A1(K.gbDeduct,gCG+ng-1)})`,0);
+    gapR(r);r++;
+    secH(r,S.secTitles[8]);r++;
+    ws.mergeCells(r,1,r,mc);sc(r,1,S.notes.section7||'',F.yl,FN.ntY,AL);fillR(r,2,mc,F.yl);r++;
+    K.memberHeader=r;sc(r,1,L('memName'),F.dkB2,FN.head,AC);sc(r,2,L('memGroup'),F.dkB2,FN.head,AC);sc(r,3,L('memCoeff'),F.dkB2,FN.head,AC);sc(r,4,L('memFixed'),F.dkB2,FN.head,AC);sc(r,5,L('memWork'),F.dkB2,FN.head,AC);sc(r,6,L('memShare'),F.dkB2,FN.head,AC);sc(r,7,L('memFrom'),F.dkB2,FN.head,AC);sc(r,8,L('memFinal'),F.dkB2,FN.head,AC);r++;
+    K.memberStart=r;const directIdx=S.workItems.findIndex(w=>!w.toGroup), directRateRef=directIdx>=0?`$C$${K.workStart+directIdx}`:'0';S.members.forEach((m,i)=>{sc(r,1,m.name,F.yl,FN.n,AL);sc(r,2,S.groups[m.groupIdx]?.name||'',F.yl,FN.n,AC);sc(r,3,m.coeff,F.yl,FN.n,AC,'0.00');sc(r,4,m.fixedBonus||0,F.yl,FN.n,AC,'#,##0.00');sc(r,5,getMemberWorkVal(m),F.yl,FN.n,AC,'#,##0.00');sc(r,6,FF(`IF(SUMIF($B$${K.memberStart}:$B$${K.memberStart+nm-1},B${r},$C$${K.memberStart}:$C$${K.memberStart+nm-1})=0,0,C${r}/SUMIF($B$${K.memberStart}:$B$${K.memberStart+nm-1},B${r},$C$${K.memberStart}:$C$${K.memberStart+nm-1}))`,0),F.gn,FN.calc,AC,'0.0%');sc(r,7,FF(`IFERROR(INDEX($${cL(gCG)}$${K.gbFinal}:$${cL(gCG+ng-1)}$${K.gbFinal},1,MATCH(B${r},$${cL(gCG)}$${K.groupBonusHeader}:$${cL(gCG+ng-1)}$${K.groupBonusHeader},0))*F${r},0)`,0),F.gn,FN.calc,AC,'#,##0.00');sc(r,8,FF(`G${r}+D${r}+E${r}*${directRateRef}`,0),F.gd,FN.tot,AC,'#,##0.00');r++;});K.memberEnd=r-1;K.memberTotal=r;sc(r,1,L('memTotal'),F.ltB,FN.lbl,AL);fillR(r,2,7,F.wh);sc(r,8,FF(`SUM(H${K.memberStart}:H${K.memberEnd})`,0),F.gdBar,FN.tot,AC,'#,##0.00');r++;
+    // Patch direct personal total and per-member score formulas after member rows exist.
+    ws.getCell(K.directPersonal,totalWorkCol).value=FF(`${directIdx>=0?`SUM(E${K.memberStart}:E${K.memberEnd})*$C$${K.workStart+directIdx}`:'0'}`,wd.directPersonal);
+    pendingScore.forEach(p=>{
+      const a=A1(p.actualRow,gCK+p.j), max=`$B$${p.indRow}`, tgt=`$C$${p.indRow}`, per=`$F$${p.indRow}`, groupCell=`${A1(K.khScoreHeader,gCS+p.j)}`, cnt=`COUNTIFS($B$${K.memberStart}:$B$${K.memberEnd},${groupCell},$C$${K.memberStart}:$C$${K.memberEnd},">0")`;
+      let formula='0';
+      if(p.ind.calcType==='highBetter')formula=`IF(ISNUMBER(${a}),IF(${a}>=${tgt},${max},MAX(0,${max}-IF(${tgt}>0,(${tgt}-${a})/${tgt}*100,0)*${per})),0)`;
+      else if(p.ind.calcType==='lowBetter')formula=`IF(ISNUMBER(${a}),IF(${a}<=${tgt},${max},MAX(0,${max}-(${a}-${tgt})*${per})),0)`;
+      else if(p.ind.calcType==='lowBetterPct')formula=`IF(ISNUMBER(${a}),IF(${a}<=${tgt},${max},MAX(0,${max}-IF(${tgt}>0,(${a}-${tgt})/${tgt}*100,0)*${per})),0)`;
+      else if(p.ind.calcType==='highThreshold')formula=`IF(ISNUMBER(${a}),IF(${a}>=${tgt},${max},0),0)`;
+      else if(p.ind.calcType==='lowThreshold')formula=`IF(ISNUMBER(${a}),IF(${a}<=${tgt},${max},0),0)`;
+      else if(p.ind.calcType==='ratio')formula=`IF(ISNUMBER(${a}),IF(${tgt}>0,MIN(${max},${a}/${tgt}*${max}),0),0)`;
+      else if(p.ind.calcType==='perMemberQuota')formula=`IF(ISNUMBER(${a}),IF(AND(${tgt}>0,${cnt}>0),MIN(${max},${a}/(${tgt}*${cnt})*${max}),0),0)`;
+      else formula=`IF(ISNUMBER(${a}),MIN(${max},MAX(0,${a})),0)`;
+      p.cell.value=FF(formula,scores[p.i][p.j]||0);
+    });
+    gapR(r);r++;
+    ws.mergeCells(r,1,r,mc);sc(r,1,`${L('maker')}：${S.maker||''}  ${L('approver')}：${S.approver||''}  ${L('signDate')}：${S.signDate||''}`,F.wh,FN.n,AL);r++;
+    r++;ws.mergeCells(r,1,r,mc);sc(r,1,'💡 此Excel保留底层公式。黄色单元格为输入区，绿色/蓝色/金色单元格为公式区；修改黄色单元格后，Excel会自动重算。保存后可通过本软件“导入Excel”直接读回。',F.gn,FN.ntG,AL);fillR(r,2,mc,F.gn);
+    // Metadata map for round-trip import.
+    const mapWs=wb.addWorksheet('__BONUS_MAP');mapWs.state='veryHidden';mapWs.getCell('A1').value='BONUS_EXPORT_V3';mapWs.getCell('A2').value=JSON.stringify({version:3,ng,nd,nw,ni,nm,workToGroup:S.workItems.map(w=>!!w.toGroup),indicatorCalcTypes:S.indicators.map(i=>i.calcType),rows:{totalPool:K.totalPool,deductStart:K.deductStart,groupStart:K.groupStart,workStart:K.workStart,indicatorStart:K.indicatorStart,khActualStart:K.khActualStart,memberStart:K.memberStart}});
+    ws.getColumn(1).width=24;ws.getColumn(2).width=15;ws.getColumn(3).width=13;for(let c=4;c<=mc;c++)ws.getColumn(c).width=13;ws.eachRow(row=>{row.height=22;});
+    const buf=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`奖金分配表_${S.month||'export'}_公式可导回版.xlsx`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+    toast('📊 已导出Excel：公式保留，可修改后导回');
+  }catch(e){console.error(e);toast('❌ 导出失败：'+e.message);}
+}
+// ===== EVENT LISTENERS =====
+document.getElementById('totalPool').addEventListener('keydown',function(e){if(e.key==='Enter')this.blur();});
+document.getElementById('totalPool').addEventListener('blur',function(){recalcAndRender();});
+document.getElementById('sheetMonth').addEventListener('input',function(){S.month=this.value;document.getElementById('sheetTitle').textContent=`${S.month||''} 奖金分配表`;});
+document.getElementById('sheetSubtitle').addEventListener('input',function(){S.notes.subtitle=this.value;});
+// ===== UTILS =====
+function fmt(n){return(parseFloat(n)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function pct(r){return((r||0)*100).toFixed(1)+'%';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
